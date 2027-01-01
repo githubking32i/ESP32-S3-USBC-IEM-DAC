@@ -1,0 +1,273 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+6 0 obj << /Length 16511 >> stream
+0.07 0.24 0.19 rg 36 778 523 40 re f
+1 1 1 rg BT /F2 13.5 Tf 1 0 0 1 48 800 Tm (ESP32-S3 USB-C IEM DAC - Complete Component List) Tj ET
+0.80 0.94 0.89 rg BT /F1 8.5 Tf 1 0 0 1 48 786 Tm (Board: 64 x 38 mm 4-Layer | 53 SMD Parts + Off-Board / TH Parts | Package, Pins, Qty & LCSC) Tj ET
+0.10 0.30 0.24 rg BT /F2 9.5 Tf 1 0 0 1 36 762 Tm (1. SMD ICs & Semiconductors \(7 pcs\)) Tj ET
+0.90 0.94 0.93 rg 36 745 523 13 re f
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 42 748 Tm (Part / Value) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 175 748 Tm (Package) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 250 748 Tm (Pins) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 295 748 Tm (Qty) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 326 748 Tm (LCSC / Spec / Status) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 733 m 559 733 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 736 Tm (TPA6130A2RTJR) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 736 Tm (WQFN-20 \(4x4\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 736 Tm (20+EP) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 736 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 736 Tm (C130046 | DirectPath Headphone Amp) Tj ET
+0.97 0.98 0.98 rg 36 721 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 721 m 559 721 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 724 Tm (PCM5102APWR) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 724 Tm (TSSOP-20) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 724 Tm (20) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 724 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 724 Tm (C107671 | 32-bit Stereo Audio DAC) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 709 m 559 709 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 712 Tm (AP2112K-3.3TRG1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 712 Tm (SOT-23-5) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 712 Tm (5) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 712 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 712 Tm (C51118 | Digital 3.3V 600mA LDO) Tj ET
+0.97 0.98 0.98 rg 36 697 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 697 m 559 697 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 700 Tm (LP5907MFX-3.3/NOPB) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 700 Tm (SOT-23-5) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 700 Tm (5) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 700 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 700 Tm (C80670 | Ultra-Low-Noise Analog 3.3V LDO) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 685 m 559 685 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 688 Tm (TP4056-42-ESOP8) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 688 Tm (ESOP-8) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 688 Tm (8+EP) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 688 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 688 Tm (C16581 | 1A LiPo Charger IC \(or use module\)) Tj ET
+0.97 0.98 0.98 rg 36 673 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 673 m 559 673 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 676 Tm (AO3401A) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 676 Tm (SOT-23) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 676 Tm (3) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 676 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 676 Tm (C15127 | P-MOSFET Load Sharing) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 661 m 559 661 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 664 Tm (B5819W / SS14) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 664 Tm (SOD-123 / SMA) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 664 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 664 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 664 Tm (C8598 | Schottky Diode 1A 40V) Tj ET
+0.10 0.30 0.24 rg BT /F2 9.5 Tf 1 0 0 1 36 651 Tm (2. SMD Connector, Ferrite Bead & Switches \(4 pcs\)) Tj ET
+0.90 0.94 0.93 rg 36 634 523 13 re f
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 42 637 Tm (Part / Value) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 175 637 Tm (Package) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 250 637 Tm (Pins) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 295 637 Tm (Qty) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 326 637 Tm (LCSC / Spec / Status) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 622 m 559 622 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 625 Tm (TYPE-C-31-M-12A) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 625 Tm (USB-C SMD) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 625 Tm (16) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 625 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 625 Tm (C5337088 | USB Type-C Input) Tj ET
+0.97 0.98 0.98 rg 36 610 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 610 m 559 610 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 613 Tm (BLM18KG601SN1D) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 613 Tm (L0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 613 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 613 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 613 Tm (C85833 | Ferrite Bead 600 Ohm @ 100MHz) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 598 m 559 598 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 601 Tm (TS-1187A-S16) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 601 Tm (SW-SMD 5.2x5.2) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 601 Tm (4) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 601 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 601 Tm (C42420254 | RESET & BOOT Push Buttons) Tj ET
+0.10 0.30 0.24 rg BT /F2 9.5 Tf 1 0 0 1 36 588 Tm (3. SMD Resistors - 0603 \(18 pcs\)) Tj ET
+0.90 0.94 0.93 rg 36 571 523 13 re f
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 42 574 Tm (Part / Value) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 175 574 Tm (Package) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 250 574 Tm (Pins) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 295 574 Tm (Qty) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 326 574 Tm (LCSC / Spec / Status) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 559 m 559 559 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 562 Tm (10 kOhm \(1%\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 562 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 562 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 562 Tm (5) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 562 Tm (3x Pull-up/down \(C2930027\) + 2x Audio Div \(C98220\)) Tj ET
+0.97 0.98 0.98 rg 36 547 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 547 m 559 547 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 550 Tm (4.7 kOhm \(1%\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 550 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 550 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 550 Tm (4) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 550 Tm (2x I2C Pull-up \(C2907166\) + 2x Audio Div \(C99782\)) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 535 m 559 535 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 538 Tm (5.1 kOhm) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 538 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 538 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 538 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 538 Tm (C23186 | USB-C CC1 & CC2 Pull-down) Tj ET
+0.97 0.98 0.98 rg 36 523 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 523 m 559 523 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 526 Tm (3.3 kOhm \(1%\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 526 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 526 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 526 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 526 Tm (C108078 | TPA6130A2 Impedance Match) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 511 m 559 511 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 514 Tm (470 Ohm \(1%\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 514 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 514 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 514 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 514 Tm (C114669 | PCM5102A RC Low-Pass Filter) Tj ET
+0.97 0.98 0.98 rg 36 499 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 499 m 559 499 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 502 Tm (2.4 kOhm) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 502 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 502 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 502 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 502 Tm (C22940 | TP4056 PROG \(500mA Charge\)) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 487 m 559 487 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 490 Tm (100 kOhm) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 490 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 490 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 490 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 490 Tm (C14675 | AO3401A Gate Pull-down) Tj ET
+0.97 0.98 0.98 rg 36 475 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 475 m 559 475 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 478 Tm (0 Ohm Jumper) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 478 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 478 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 478 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 478 Tm (C95177 | DGND <-> AGND Star-Ground Tie) Tj ET
+0.10 0.30 0.24 rg BT /F2 9.5 Tf 1 0 0 1 36 465 Tm (4. SMD Capacitors - 0603 & 0805 \(24 pcs\)) Tj ET
+0.90 0.94 0.93 rg 36 448 523 13 re f
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 42 451 Tm (Part / Value) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 175 451 Tm (Package) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 250 451 Tm (Pins) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 295 451 Tm (Qty) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 326 451 Tm (LCSC / Spec / Status) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 436 m 559 436 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 439 Tm (1 uF \(>=16V-25V X5R/X7R\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 439 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 439 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 439 Tm (7) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 439 Tm (C5673 | EN, TPA Charge Pump \(2\), LDO/VDD \(4\)) Tj ET
+0.97 0.98 0.98 rg 36 424 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 424 m 559 424 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 427 Tm (2.2 uF \(>=16V-25V X7R\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 427 Tm (0805) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 427 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 427 Tm (6) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 427 Tm (C19110 | DAC Charge Pump \(2\) + Audio Coupling \(4\)) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 412 m 559 412 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 415 Tm (10 uF \(>=10V X5R/X7R\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 415 Tm (0805) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 415 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 415 Tm (5) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 415 Tm (VBUS, VBAT, VSYS_ANA_IN, +3V3_DIG, +3V3_ANA) Tj ET
+0.97 0.98 0.98 rg 36 400 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 400 m 559 400 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 403 Tm (100 nF \(>=16V-50V X7R\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 403 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 403 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 403 Tm (3) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 403 Tm (C48579281 | DAC_LDOO, +3V3_DIG, +3V3_ANA) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 388 m 559 388 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 391 Tm (2.2 nF \(C0G / NP0\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 391 Tm (0603) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 391 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 391 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 391 Tm (C107043 | PCM5102A Audio RC Filter) Tj ET
+0.97 0.98 0.98 rg 36 376 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 376 m 559 376 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 379 Tm (22 uF \(>=10V X5R/X7R\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 379 Tm (0805) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 379 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 379 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 379 Tm (+3V3_DIG Bulk Decoupling \(ESP32-S3\)) Tj ET
+0.10 0.30 0.24 rg BT /F2 9.5 Tf 1 0 0 1 36 366 Tm (5. Already Owned / Off-Board & Through-Hole Parts \(9 pcs\)) Tj ET
+0.90 0.94 0.93 rg 36 349 523 13 re f
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 42 352 Tm (Part / Value) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 175 352 Tm (Package) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 250 352 Tm (Pins) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 295 352 Tm (Qty) Tj ET
+0.15 0.18 0.20 rg BT /F2 8 Tf 1 0 0 1 326 352 Tm (LCSC / Spec / Status) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 337 m 559 337 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 340 Tm (ESP32-S3-WROOM-1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 340 Tm (SMD Module) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 340 Tm (40+EP) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 340 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 340 Tm (Owned | C2913202 / C2913205 \(Native USB MCU\)) Tj ET
+0.97 0.98 0.98 rg 36 325 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 325 m 559 325 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 328 Tm (EC11 Rotary Encoder) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 328 Tm (TH + Switch) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 328 Tm (5+2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 328 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 328 Tm (Owned | C370970 \(Volume + Mute Push Switch\)) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 313 m 559 313 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 316 Tm (0.91 OLED \(SSD1306\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 316 Tm (I2C Module) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 316 Tm (4) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 316 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 316 Tm (Owned | Plugs onto H1 \(C2691448 1x4 Header\)) Tj ET
+0.97 0.98 0.98 rg 36 301 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 301 m 559 301 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 304 Tm (TP4056 Charger Module) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 304 Tm (Breakout) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 304 Tm (4/6) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 304 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 304 Tm (Owned | External alternative to U7 SOP-8) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 289 m 559 289 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 292 Tm (3.7V LiPo Battery) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 292 Tm (JST-PH 2P) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 292 Tm (2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 292 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 292 Tm (Owned | Plugs into CN2 \(C131337 JST-PH 2P\)) Tj ET
+0.97 0.98 0.98 rg 36 277 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 277 m 559 277 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 280 Tm (Volume Knob \(6mm\)) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 280 Tm (Mechanical) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 280 Tm (-) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 280 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 280 Tm (Owned | Fits EC11 D-shaft) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 265 m 559 265 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 268 Tm (PJ-320A 3.5mm Jack) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 268 Tm (AUDIO-TH) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 268 Tm (4) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 268 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 268 Tm (C2884926 | IEM Stereo Output \(Check pinout\)) Tj ET
+0.97 0.98 0.98 rg 36 253 523 12 re f
+0.84 0.87 0.88 RG 0.4 w 36 253 m 559 253 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 256 Tm (SH-SK-12D07-VG4) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 256 Tm (SW-TH SPDT) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 256 Tm (3+2) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 256 Tm (1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 256 Tm (C22383479 | Power Slide Switch) Tj ET
+0.84 0.87 0.88 RG 0.4 w 36 241 m 559 241 l S
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 42 244 Tm (JST-PH 2P + 1x4 Header) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 175 244 Tm (TH Headers) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 250 244 Tm (2 / 4) Tj ET
+0.12 0.14 0.16 rg BT /F2 8 Tf 1 0 0 1 299 244 Tm (1+1) Tj ET
+0.12 0.14 0.16 rg BT /F1 8 Tf 1 0 0 1 326 244 Tm (C131337 \(CN2 Battery\) & C2691448 \(H1 OLED\)) Tj ET
+0.40 0.45 0.48 rg BT /F1 8 Tf 1 0 0 1 36 22 Tm (Total: 53 SMD Parts + 9 Off-Board / TH Parts | EP = Exposed Thermal Pad) Tj ET
+endstream endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+16960
+%%EOF

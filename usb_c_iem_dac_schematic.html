@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USB Type-C → 3.5mm IEM DAC Schematic (ESP32-S3)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    svg text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      user-select: none;
+    }
+    .net {
+      transition: opacity 0.18s ease, stroke-width 0.18s ease;
+    }
+    .dimmed {
+      opacity: 0.14 !important;
+    }
+    .wire {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ic-box {
+      fill: var(--card);
+      stroke: var(--foreground);
+      stroke-width: 2;
+      rx: 6;
+    }
+    .part-sym {
+      fill: var(--card);
+      stroke: var(--foreground);
+      stroke-width: 1.8;
+    }
+    .lbl { fill: var(--foreground); font-size: 12px; }
+    .lbl-muted { fill: var(--muted-foreground); font-size: 12px; }
+    .lbl-title { fill: var(--foreground); font-size: 14px; font-weight: 700; }
+    .lbl-sub { fill: var(--muted-foreground); font-size: 12px; font-weight: 600; }
+    .net-pwr { stroke: #e05a47; color: #e05a47; }
+    .net-usb { stroke: #d99a1e; color: #d99a1e; }
+    .net-i2s { stroke: #2f8fe8; color: #2f8fe8; }
+    .net-i2c { stroke: #9b6ee8; color: #9b6ee8; }
+    .net-ana { stroke: #1fa87b; color: #1fa87b; }
+    .net-gnd { stroke: var(--muted-foreground); color: var(--muted-foreground); }
+    .fill-pwr { fill: #e05a47; }
+    .fill-usb { fill: #d99a1e; }
+    .fill-i2s { fill: #2f8fe8; }
+    .fill-i2c { fill: #9b6ee8; }
+    .fill-ana { fill: #1fa87b; }
+    .fill-gnd { fill: var(--muted-foreground); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 m-0">
+  <div class="max-w-[1600px] mx-auto space-y-3">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-lg px-4 py-3">
+      <div class="min-w-0">
+        <h1 class="text-base font-bold text-[var(--foreground)]">USB Type-C → 3.5 mm IEM DAC/Amp Schematic</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          ESP32-S3-WROOM-1 (Native USB-OTG / UAC) · PCM5102APWR (TSSOP-20) · 3:1 Divider · TPA6130A2RTJR (WQFN-20) · Bus-Powered Dual LDO
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button onclick="zoom(-0.15)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:opacity-80">−</button>
+        <span id="zoomLabel" class="font-mono tabular-nums px-1.5 text-[var(--muted-foreground)]">100%</span>
+        <button onclick="zoom(0.15)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:opacity-80">+</button>
+        <button onclick="resetZoom()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:opacity-80">Fit</button>
+        <button onclick="downloadSvg()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-medium">Download SVG</button>
+      </div>
+    </div>
+
+    <!-- Net Filter Bar -->
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="text-[var(--muted-foreground)] font-medium mr-1">Highlight Net:</span>
+      <button data-net="all" onclick="filterNet('all')" class="net-btn px-2.5 py-1 rounded-full border border-[var(--foreground)] bg-[var(--card)] font-medium">All</button>
+      <button data-net="pwr" onclick="filterNet('pwr')" class="net-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#e05a47"></span>Power (5V / 3.3V)</button>
+      <button data-net="usb" onclick="filterNet('usb')" class="net-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#d99a1e"></span>USB (D− / D+)</button>
+      <button data-net="i2s" onclick="filterNet('i2s')" class="net-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#2f8fe8"></span>I2S Digital Audio</button>
+      <button data-net="i2c" onclick="filterNet('i2c')" class="net-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#9b6ee8"></span>I2C + AMP_SD + EC11</button>
+      <button data-net="ana" onclick="filterNet('ana')" class="net-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#1fa87b"></span>Analog Audio (L/R)</button>
+      <button data-net="gnd" onclick="filterNet('gnd')" class="net-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block bg-[var(--muted-foreground)]"></span>Ground / Caps</button>
+    </div>
+
+    <!-- Schematic Viewport -->
+    <div id="viewport" class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-auto p-3">
+      <svg id="schematic" viewBox="0 0 1560 880" width="1560" height="880" xmlns="http://www.w3.org/2000/svg" class="block">
+        <defs>
+          <!-- Subtle grid background -->
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--border)" stroke-width="0.6" opacity="0.45" />
+          </pattern>
+          <!-- Reusable GND symbol -->
+          <g id="gnd-sym">
+            <line x1="0" y1="0" x2="0" y2="9" stroke="var(--muted-foreground)" stroke-width="1.8" />
+            <line x1="-10" y1="9" x2="10" y2="9" stroke="var(--muted-foreground)" stroke-width="2" />
+            <line x1="-6" y1="14" x2="6" y2="14" stroke="var(--muted-foreground)" stroke-width="1.8" />
+            <line x1="-2.5" y1="19" x2="2.5" y2="19" stroke="var(--muted-foreground)" stroke-width="1.6" />
+          </g>
+          <!-- Reusable horizontal resistor (length 40: 0..40) -->
+          <g id="res-h">
+            <line x1="0" y1="0" x2="6" y2="0" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="6" y="-6" width="28" height="12" fill="var(--card)" stroke="currentColor" stroke-width="1.8" rx="1"/>
+            <line x1="34" y1="0" x2="40" y2="0" stroke="currentColor" stroke-width="1.8"/>
+          </g>
+          <!-- Reusable vertical resistor (length 36: 0..36) -->
+          <g id="res-v">
+            <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="-6" y="5" width="12" height="26" fill="var(--card)" stroke="currentColor" stroke-width="1.8" rx="1"/>
+            <line x1="0" y1="31" x2="0" y2="36" stroke="currentColor" stroke-width="1.8"/>
+          </g>
+          <!-- Reusable horizontal capacitor (length 26: 0..26) -->
+          <g id="cap-h">
+            <line x1="0" y1="0" x2="10" y2="0" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="10" y1="-10" x2="10" y2="10" stroke="currentColor" stroke-width="2.4"/>
+            <line x1="16" y1="-10" x2="16" y2="10" stroke="currentColor" stroke-width="2.4"/>
+            <line x1="16" y1="0" x2="26" y2="0" stroke="currentColor" stroke-width="1.8"/>
+          </g>
+          <!-- Reusable vertical capacitor (length 24: 0..24) -->
+          <g id="cap-v">
+            <line x1="0" y1="0" x2="0" y2="9" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="-10" y1="9" x2="10" y2="9" stroke="currentColor" stroke-width="2.4"/>
+            <line x1="-10" y1="15" x2="10" y2="15" stroke="currentColor" stroke-width="2.4"/>
+            <line x1="0" y1="15" x2="0" y2="24" stroke="currentColor" stroke-width="1.8"/>
+          </g>
+          <!-- Reusable Ferrite Bead (horizontal 40) -->
+          <g id="fb-h">
+            <line x1="0" y1="0" x2="8" y2="0" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="8" y="-7" width="24" height="14" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.8" rx="3"/>
+            <line x1="8" y1="7" x2="32" y2="-7" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="32" y1="0" x2="40" y2="0" stroke="currentColor" stroke-width="1.8"/>
+          </g>
+        </defs>
+
+        <!-- Sheet Grid & Frame -->
+        <rect x="0" y="0" width="1560" height="880" fill="url(#grid)" />
+        <rect x="12" y="12" width="1536" height="856" fill="none" stroke="var(--border)" stroke-width="1.5" rx="8" />
+
+        <!-- Zone Divider Guides -->
+        <rect x="26" y="30" width="290" height="330" fill="none" stroke="var(--border)" stroke-dasharray="5 4" rx="8" />
+        <text x="38" y="50" class="lbl-sub">1. USB TYPE-C INPUT</text>
+
+        <rect x="26" y="380" width="290" height="445" fill="none" stroke="var(--border)" stroke-dasharray="5 4" rx="8" />
+        <text x="38" y="400" class="lbl-sub">2. DUAL LOW-NOISE 3.3V LDOs</text>
+
+        <rect x="336" y="30" width="320" height="795" fill="none" stroke="var(--border)" stroke-dasharray="5 4" rx="8" />
+        <text x="348" y="50" class="lbl-sub">3. USB AUDIO MCU + ENCODER</text>
+
+        <rect x="676" y="30" width="275" height="585" fill="none" stroke="var(--border)" stroke-dasharray="5 4" rx="8" />
+        <text x="688" y="50" class="lbl-sub">4. I2S DAC (PCM5102A)</text>
+
+        <rect x="968" y="30" width="148" height="390" fill="none" stroke="var(--border)" stroke-dasharray="5 4" rx="8" />
+        <text x="978" y="50" class="lbl-sub">5. FILTER + 3:1</text>
+
+        <rect x="1132" y="30" width="270" height="630" fill="none" stroke="var(--border)" stroke-dasharray="5 4" rx="8" />
+        <text x="1144" y="50" class="lbl-sub">6. HEADPHONE AMP</text>
+
+        <rect x="1418" y="130" width="118" height="240" fill="none" stroke="var(--border)" stroke-dasharray="5 4" rx="8" />
+        <text x="1428" y="150" class="lbl-sub">7. OUTPUT</text>
+
+        <!-- ======================= -->
+        <!-- 1. J1 USB TYPE-C        -->
+        <!-- ======================= -->
+        <rect x="44" y="80" width="148" height="225" class="ic-box" />
+        <text x="118" y="106" text-anchor="middle" class="lbl-title">J1: USB-C</text>
+        <text x="118" y="123" text-anchor="middle" class="lbl-muted">16-pin Receptacle</text>
+
+        <!-- Pin Labels inside J1 -->
+        <text x="184" y="150" text-anchor="end" class="lbl">VBUS</text>
+        <text x="184" y="185" text-anchor="end" class="lbl">D− (A7/B7)</text>
+        <text x="184" y="218" text-anchor="end" class="lbl">D+ (A6/B6)</text>
+        <text x="184" y="251" text-anchor="end" class="lbl">CC1 (A5)</text>
+        <text x="184" y="279" text-anchor="end" class="lbl">CC2 (B5)</text>
+        <text x="184" y="300" text-anchor="end" class="lbl-muted">GND/SH</text>
+        <text x="54" y="150" class="lbl-muted">A4/B4</text>
+        <text x="54" y="164" class="lbl-muted">A9/B9</text>
+        <text x="54" y="300" class="lbl-muted">A1/B12</text>
+
+        <!-- VBUS Flag from J1 -->
+        <g class="net" data-net="pwr">
+          <polyline points="192,146 270,146 270,118" class="wire net-pwr" stroke-width="2.4"/>
+          <polygon points="270,104 263,118 277,118" class="fill-pwr"/>
+          <text x="270" y="96" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">VBUS (5V)</text>
+        </g>
+
+        <!-- USB D- / D+ to ESP32-S3 -->
+        <g class="net" data-net="usb">
+          <line x1="192" y1="181" x2="218" y2="181" class="wire net-usb" stroke-width="2.2"/>
+          <use href="#res-h" x="218" y="181" class="net-usb"/>
+          <text x="238" y="171" text-anchor="middle" class="lbl-muted">R1 22Ω</text>
+          <polyline points="258,181 364,181" class="wire net-usb" stroke-width="2.2"/>
+
+          <line x1="192" y1="214" x2="218" y2="214" class="wire net-usb" stroke-width="2.2"/>
+          <use href="#res-h" x="218" y="214" class="net-usb"/>
+          <text x="238" y="236" text-anchor="middle" class="lbl-muted">R2 22Ω</text>
+          <polyline points="258,214 364,214" class="wire net-usb" stroke-width="2.2"/>
+        </g>
+
+        <!-- CC1 / CC2 5.1k pull-downs -->
+        <g class="net" data-net="gnd">
+          <polyline points="192,247 228,247 228,296" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#res-v" x="228" y="296" class="net-gnd"/>
+          <text x="212" y="317" text-anchor="end" class="lbl-muted">R3</text>
+          <text x="212" y="331" text-anchor="end" class="lbl-muted">5.1kΩ</text>
+          <use href="#gnd-sym" x="228" y="332"/>
+
+          <polyline points="192,275 278,275 278,296" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#res-v" x="278" y="296" class="net-gnd"/>
+          <text x="292" y="317" class="lbl-muted">R4</text>
+          <text x="292" y="331" class="lbl-muted">5.1kΩ</text>
+          <use href="#gnd-sym" x="278" y="332"/>
+
+          <!-- USB-C GND -->
+          <polyline points="118,305 118,332" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#gnd-sym" x="118" y="332"/>
+          <text x="118" y="357" text-anchor="middle" class="lbl-muted">DGND</text>
+        </g>
+
+        <!-- ======================= -->
+        <!-- 2. DUAL 3.3V LDOs       -->
+        <!-- ======================= -->
+        <!-- U2: AP2112K-3.3 -->
+        <rect x="108" y="458" width="128" height="96" class="ic-box"/>
+        <text x="172" y="482" text-anchor="middle" class="lbl-title">U2: AP2112K</text>
+        <text x="172" y="498" text-anchor="middle" class="lbl-muted">3.3V / 600mA</text>
+        <text x="172" y="514" text-anchor="middle" class="lbl-muted">SOT-23-5</text>
+        <text x="116" y="478" class="lbl">1 IN</text>
+        <text x="116" y="532" class="lbl">3 EN</text>
+        <text x="172" y="548" text-anchor="middle" class="lbl">2 GND</text>
+        <text x="228" y="478" text-anchor="end" class="lbl">5 OUT</text>
+        <text x="228" y="532" text-anchor="end" class="lbl-muted">4 NC</text>
+
+        <g class="net" data-net="pwr">
+          <text x="58" y="426" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">VBUS (5V)</text>
+          <polygon points="58,434 51,448 65,448" class="fill-pwr"/>
+          <polyline points="58,448 58,474 108,474" class="wire net-pwr" stroke-width="2.2"/>
+          <polyline points="82,474 82,528 108,528" class="wire net-pwr" stroke-width="2"/>
+          <circle cx="82" cy="474" r="3.5" class="fill-pwr"/>
+          <!-- +3V3_DIG output -->
+          <line x1="236" y1="474" x2="294" y2="474" class="wire net-pwr" stroke-width="2.4"/>
+          <text x="275" y="454" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">+3V3_DIG</text>
+          <polygon points="294,474 282,468 282,480" class="fill-pwr"/>
+        </g>
+        <g class="net" data-net="gnd">
+          <circle cx="58" cy="474" r="3.2" class="fill-pwr"/>
+          <line x1="58" y1="474" x2="58" y2="500" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="58" y="500" class="net-gnd"/>
+          <text x="42" y="514" text-anchor="end" class="lbl-muted">C1</text>
+          <text x="42" y="528" text-anchor="end" class="lbl-muted">1µF</text>
+          <use href="#gnd-sym" x="58" y="524"/>
+
+          <line x1="172" y1="554" x2="172" y2="574" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#gnd-sym" x="172" y="574"/>
+          <text x="172" y="599" text-anchor="middle" class="lbl-muted">DGND</text>
+
+          <circle cx="256" cy="474" r="3.2" class="fill-pwr"/>
+          <line x1="256" y1="474" x2="256" y2="500" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="256" y="500" class="net-gnd"/>
+          <text x="271" y="514" class="lbl-muted">C2/C3</text>
+          <text x="271" y="528" class="lbl-muted">10µ+0.1µ</text>
+          <use href="#gnd-sym" x="256" y="524"/>
+        </g>
+
+        <!-- U3: LP5907MFX-3.3 -->
+        <rect x="108" y="655" width="128" height="96" class="ic-box"/>
+        <text x="172" y="679" text-anchor="middle" class="lbl-title">U3: LP5907</text>
+        <text x="172" y="695" text-anchor="middle" class="lbl-muted">3.3V / 250mA</text>
+        <text x="172" y="711" text-anchor="middle" class="lbl-muted">Ultra-Low Noise</text>
+        <text x="116" y="675" class="lbl">1 IN</text>
+        <text x="116" y="729" class="lbl">3 EN</text>
+        <text x="172" y="745" text-anchor="middle" class="lbl">2 GND</text>
+        <text x="228" y="675" text-anchor="end" class="lbl">5 OUT</text>
+        <text x="228" y="729" text-anchor="end" class="lbl-muted">4 NC</text>
+
+        <g class="net" data-net="pwr">
+          <text x="48" y="625" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">VBUS</text>
+          <line x1="48" y1="634" x2="48" y2="671" class="wire net-pwr" stroke-width="2.2"/>
+          <use href="#fb-h" x="48" y="671" class="net-pwr"/>
+          <text x="68" y="658" text-anchor="middle" class="lbl-muted">FB1 600Ω</text>
+          <line x1="88" y1="671" x2="108" y2="671" class="wire net-pwr" stroke-width="2.2"/>
+          <polyline points="92,671 92,725 108,725" class="wire net-pwr" stroke-width="2"/>
+          <circle cx="92" cy="671" r="3.5" class="fill-pwr"/>
+          <!-- +3V3_ANA output -->
+          <line x1="236" y1="671" x2="298" y2="671" class="wire net-pwr" stroke-width="2.4"/>
+          <text x="276" y="651" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">+3V3_ANA</text>
+          <polygon points="298,671 286,665 286,677" class="fill-pwr"/>
+        </g>
+        <g class="net" data-net="gnd">
+          <circle cx="88" cy="671" r="3.2" class="fill-pwr"/>
+          <line x1="68" y1="671" x2="68" y2="698" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="68" y="698" class="net-gnd"/>
+          <text x="52" y="712" text-anchor="end" class="lbl-muted">C4</text>
+          <text x="52" y="726" text-anchor="end" class="lbl-muted">10µF</text>
+          <use href="#gnd-sym" x="68" y="722"/>
+
+          <line x1="172" y1="751" x2="172" y2="770" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#gnd-sym" x="172" y="770"/>
+          <text x="172" y="795" text-anchor="middle" class="lbl-muted">AGND</text>
+
+          <circle cx="256" cy="671" r="3.2" class="fill-pwr"/>
+          <line x1="256" y1="671" x2="256" y2="698" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="256" y="698" class="net-gnd"/>
+          <text x="271" y="712" class="lbl-muted">C5/C6</text>
+          <text x="271" y="726" class="lbl-muted">10µ+0.1µ</text>
+          <use href="#gnd-sym" x="256" y="722"/>
+
+          <!-- Single-point ground star note -->
+          <rect x="44" y="788" width="256" height="28" rx="4" fill="var(--background)" stroke="var(--border)"/>
+          <text x="172" y="806" text-anchor="middle" class="lbl-muted">AGND ──[ Star Tie NT1 ]── DGND</text>
+        </g>
+
+        <!-- ======================= -->
+        <!-- 3. U1: ESP32-S3-WROOM-1 -->
+        <!-- ======================= -->
+        <rect x="364" y="108" width="232" height="398" class="ic-box"/>
+        <text x="480" y="136" text-anchor="middle" class="lbl-title">U1: ESP32-S3</text>
+        <text x="480" y="153" text-anchor="middle" class="lbl-muted">WROOM-1 (Native USB)</text>
+        <text x="480" y="169" text-anchor="middle" class="lbl-muted">UAC Audio Device</text>
+
+        <!-- Power Top -->
+        <g class="net" data-net="pwr">
+          <line x1="480" y1="86" x2="480" y2="108" class="wire net-pwr" stroke-width="2.4"/>
+          <polygon points="480,72 473,86 487,86" class="fill-pwr"/>
+          <text x="480" y="66" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">+3V3_DIG</text>
+          <text x="480" y="122" text-anchor="middle" class="lbl-muted">Pin 2 (3V3)</text>
+          <circle cx="480" cy="96" r="3" class="fill-pwr"/>
+          <line x1="480" y1="96" x2="554" y2="96" class="wire net-pwr" stroke-width="1.8"/>
+        </g>
+        <g class="net" data-net="gnd">
+          <use href="#cap-v" x="554" y="72" class="net-gnd"/>
+          <line x1="544" y1="72" x2="564" y2="72" class="wire net-gnd" stroke-width="2"/>
+          <text x="572" y="74" class="lbl-muted">DGND</text>
+          <text x="572" y="88" class="lbl-muted">C7/C8</text>
+          <text x="572" y="102" class="lbl-muted">22µ+0.1µ</text>
+        </g>
+
+        <!-- Left Pins on ESP32-S3 -->
+        <text x="372" y="185" class="lbl">13 IO19 (D−)</text>
+        <text x="372" y="218" class="lbl">14 IO20 (D+)</text>
+        <text x="372" y="280" class="lbl">3  EN</text>
+        <text x="372" y="348" class="lbl">27 IO0 (BOOT)</text>
+        <text x="372" y="408" class="lbl">8  IO15 (ENC_A)</text>
+        <text x="372" y="440" class="lbl">9  IO16 (ENC_B)</text>
+        <text x="372" y="472" class="lbl">10 IO17 (ENC_SW)</text>
+
+        <!-- EN & BOOT circuits -->
+        <g class="net" data-net="pwr">
+          <line x1="348" y1="276" x2="364" y2="276" class="wire net-pwr" stroke-width="1.8"/>
+          <use href="#res-v" x="348" y="240" class="net-pwr"/>
+          <text x="348" y="234" text-anchor="middle" class="lbl-muted">R5 10k</text>
+          <text x="348" y="220" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">+3V3</text>
+        </g>
+        <g class="net" data-net="gnd">
+          <circle cx="348" cy="276" r="2.8" class="fill-gnd"/>
+          <line x1="348" y1="276" x2="348" y2="288" class="wire net-gnd" stroke-width="1.6"/>
+          <use href="#cap-v" x="348" y="288" class="net-gnd"/>
+          <line x1="340" y1="312" x2="356" y2="312" class="wire net-gnd" stroke-width="1.8"/>
+          <text x="352" y="328" text-anchor="middle" class="lbl-muted">C9 1µF</text>
+          <line x1="348" y1="344" x2="364" y2="344" class="wire net-gnd" stroke-width="1.6"/>
+          <circle cx="348" cy="344" r="2.8" class="fill-gnd"/>
+          <text x="352" y="362" text-anchor="middle" class="lbl-muted">SW2</text>
+          <text x="352" y="376" text-anchor="middle" class="lbl-muted">GND</text>
+        </g>
+
+        <!-- Right Pins on ESP32-S3 -->
+        <text x="588" y="185" text-anchor="end" class="lbl">4  IO4 (BCK)</text>
+        <text x="588" y="225" text-anchor="end" class="lbl">5  IO5 (WS)</text>
+        <text x="588" y="265" text-anchor="end" class="lbl">6  IO6 (DIN)</text>
+        <text x="588" y="370" text-anchor="end" class="lbl">12 IO8 (SDA)</text>
+        <text x="588" y="406" text-anchor="end" class="lbl">17 IO9 (SCL)</text>
+        <text x="588" y="446" text-anchor="end" class="lbl">7  IO7 (AMP_SD)</text>
+
+        <!-- ESP32-S3 GND Bottom -->
+        <g class="net" data-net="gnd">
+          <text x="480" y="497" text-anchor="middle" class="lbl-muted">GND (1, 40, 41 EPAD)</text>
+          <line x1="480" y1="506" x2="480" y2="528" class="wire net-gnd" stroke-width="2"/>
+          <use href="#gnd-sym" x="480" y="528"/>
+        </g>
+
+        <!-- ENC1: EC11 Rotary Encoder -->
+        <rect x="408" y="618" width="150" height="145" class="ic-box"/>
+        <text x="483" y="644" text-anchor="middle" class="lbl-title">ENC1: EC11</text>
+        <text x="483" y="661" text-anchor="middle" class="lbl-muted">Volume + Mute</text>
+        <text x="418" y="688" class="lbl">A (CLK)</text>
+        <text x="418" y="716" class="lbl">B (DT)</text>
+        <text x="418" y="744" class="lbl">SW (Mute)</text>
+        <text x="483" y="758" text-anchor="middle" class="lbl-muted">COM/GND</text>
+
+        <g class="net" data-net="i2c">
+          <polyline points="408,684 352,684 352,404 364,404" class="wire net-i2c" stroke-width="2"/>
+          <polyline points="408,712 362,712 362,436 364,436" class="wire net-i2c" stroke-width="2"/>
+          <polyline points="408,740 342,740 342,468 364,468" class="wire net-i2c" stroke-width="2"/>
+          <text x="382" y="658" text-anchor="middle" class="lbl-muted">C10/C11</text>
+          <text x="382" y="674" text-anchor="middle" class="lbl-muted">100nF→GND</text>
+        </g>
+        <g class="net" data-net="gnd">
+          <line x1="483" y1="763" x2="483" y2="788" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#gnd-sym" x="483" y="788"/>
+          <text x="483" y="814" text-anchor="middle" class="lbl-muted">DGND (Pull-up internal)</text>
+        </g>
+
+        <!-- I2S Wires from ESP32-S3 to PCM5102A -->
+        <g class="net" data-net="i2s">
+          <line x1="596" y1="181" x2="616" y2="181" class="wire net-i2s" stroke-width="2.2"/>
+          <use href="#res-h" x="616" y="181" class="net-i2s"/>
+          <text x="636" y="171" text-anchor="middle" class="lbl-muted">R6 22Ω</text>
+          <line x1="656" y1="181" x2="704" y2="181" class="wire net-i2s" stroke-width="2.2"/>
+
+          <line x1="596" y1="221" x2="616" y2="221" class="wire net-i2s" stroke-width="2.2"/>
+          <use href="#res-h" x="616" y="221" class="net-i2s"/>
+          <text x="636" y="211" text-anchor="middle" class="lbl-muted">R7 22Ω</text>
+          <line x1="656" y1="221" x2="704" y2="221" class="wire net-i2s" stroke-width="2.2"/>
+
+          <line x1="596" y1="261" x2="616" y2="261" class="wire net-i2s" stroke-width="2.2"/>
+          <use href="#res-h" x="616" y="261" class="net-i2s"/>
+          <text x="636" y="251" text-anchor="middle" class="lbl-muted">R8 22Ω</text>
+          <line x1="656" y1="261" x2="704" y2="261" class="wire net-i2s" stroke-width="2.2"/>
+        </g>
+
+        <!-- I2C + AMP_SD Routing Channel (bottom below PCM5102A) -->
+        <g class="net" data-net="i2c">
+          <!-- I2C Pull-ups label near ESP32 -->
+          <text x="642" y="346" text-anchor="middle" class="lbl-muted">R9/R10</text>
+          <text x="642" y="360" text-anchor="middle" class="lbl-muted">4.7k→+3V3</text>
+
+          <polyline points="596,366 642,366 642,688 1110,688 1110,450 1152,450" class="wire net-i2c" stroke-width="2.2"/>
+          <text x="860" y="681" text-anchor="middle" class="fill-i2c" font-size="12" font-weight="600">I2C_SDA (3.3V)</text>
+
+          <polyline points="596,402 628,402 628,722 1122,722 1122,486 1152,486" class="wire net-i2c" stroke-width="2.2"/>
+          <text x="860" y="715" text-anchor="middle" class="fill-i2c" font-size="12" font-weight="600">I2C_SCL (3.3V)</text>
+
+          <polyline points="596,442 614,442 614,756 1134,756 1134,522 1152,522" class="wire net-i2c" stroke-width="2.2"/>
+          <text x="860" y="749" text-anchor="middle" class="fill-i2c" font-size="12" font-weight="600">AMP_SD (R11 10k→DGND: pop-free boot)</text>
+        </g>
+
+        <!-- ======================= -->
+        <!-- 4. U4: PCM5102APWR DAC  -->
+        <!-- ======================= -->
+        <rect x="704" y="108" width="194" height="415" class="ic-box"/>
+        <text x="801" y="135" text-anchor="middle" class="lbl-title">U4: PCM5102A</text>
+        <text x="801" y="152" text-anchor="middle" class="lbl-muted">TSSOP-20 (32-bit DAC)</text>
+
+        <!-- Power Top -->
+        <g class="net" data-net="pwr">
+          <line x1="801" y1="86" x2="801" y2="108" class="wire net-pwr" stroke-width="2.4"/>
+          <polygon points="801,72 794,86 808,86" class="fill-pwr"/>
+          <text x="801" y="66" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">+3V3_ANA</text>
+          <text x="801" y="122" text-anchor="middle" class="lbl-muted">1,8,20 (CPVDD/AVDD/DVDD)</text>
+          <text x="880" y="92" class="lbl-muted">C25/26</text>
+        </g>
+
+        <!-- Left Pins on PCM5102A -->
+        <text x="712" y="185" class="lbl">13 BCK</text>
+        <text x="712" y="225" class="lbl">15 LRCK</text>
+        <text x="712" y="265" class="lbl">14 DIN</text>
+        <text x="712" y="315" class="lbl">12 SCK</text>
+        <text x="712" y="348" class="lbl">16 FMT</text>
+        <text x="712" y="381" class="lbl">11 FLT</text>
+        <text x="712" y="414" class="lbl">10 DEMP</text>
+        <text x="712" y="450" class="lbl">17 XSMT</text>
+        <text x="712" y="492" class="lbl">18 LDOO</text>
+
+        <!-- Straps to GND / 3.3V on left -->
+        <g class="net" data-net="gnd">
+          <polyline points="704,311 686,311 686,410 704,410" class="wire net-gnd" stroke-width="1.8"/>
+          <line x1="686" y1="344" x2="704" y2="344" class="wire net-gnd" stroke-width="1.8"/>
+          <line x1="686" y1="377" x2="704" y2="377" class="wire net-gnd" stroke-width="1.8"/>
+          <line x1="686" y1="410" x2="686" y2="424" class="wire net-gnd" stroke-width="1.8"/>
+          <text x="686" y="440" text-anchor="middle" class="lbl-muted">DGND</text>
+
+          <!-- LDOO cap -->
+          <line x1="704" y1="488" x2="686" y2="488" class="wire net-gnd" stroke-width="1.8"/>
+          <line x1="686" y1="488" x2="686" y2="500" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="686" y="500" class="net-gnd"/>
+          <text x="686" y="556" text-anchor="middle" class="lbl-muted">C12 0.1µF</text>
+          <text x="686" y="572" text-anchor="middle" class="lbl-muted">(No 3.3V!)</text>
+        </g>
+        <g class="net" data-net="pwr">
+          <line x1="704" y1="446" x2="684" y2="446" class="wire net-pwr" stroke-width="1.8"/>
+          <text x="649" y="464" text-anchor="start" class="lbl-muted">R12 10k</text>
+          <text x="649" y="478" text-anchor="start" class="fill-pwr" font-size="12" font-weight="700">+3V3_A</text>
+        </g>
+
+        <!-- Right Pins on PCM5102A -->
+        <text x="890" y="185" text-anchor="end" class="lbl">6 OUTL</text>
+        <text x="890" y="305" text-anchor="end" class="lbl">7 OUTR</text>
+        <text x="890" y="395" text-anchor="end" class="lbl">2 CAPP</text>
+        <text x="890" y="435" text-anchor="end" class="lbl">4 CAPM</text>
+        <text x="890" y="485" text-anchor="end" class="lbl">5 VNEG</text>
+
+        <!-- Charge pump caps for PCM5102A -->
+        <g class="net" data-net="gnd">
+          <polyline points="898,391 924,391 924,400" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="924" y="400" class="net-gnd"/>
+          <polyline points="924,424 924,431 898,431" class="wire net-gnd" stroke-width="1.8"/>
+          <text x="936" y="410" class="lbl-muted">C13</text>
+          <text x="936" y="424" class="lbl-muted">2.2µF</text>
+
+          <line x1="898" y1="481" x2="924" y2="481" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="924" y="481" class="net-gnd"/>
+          <text x="936" y="497" class="lbl-muted">C14</text>
+          <text x="936" y="511" class="lbl-muted">2.2µF</text>
+          <use href="#gnd-sym" x="924" y="505"/>
+
+          <!-- Bottom GND pins -->
+          <text x="801" y="513" text-anchor="middle" class="lbl-muted">3 CPGND · 9 AGND · 19 DGND</text>
+          <line x1="801" y1="523" x2="801" y2="548" class="wire net-gnd" stroke-width="2"/>
+          <use href="#gnd-sym" x="801" y="548"/>
+          <text x="801" y="582" text-anchor="middle" class="lbl-muted">AGND / DGND</text>
+        </g>
+
+        <!-- ======================= -->
+        <!-- 5. RC FILTER + 3:1 DIV  -->
+        <!-- ======================= -->
+        <!-- LEFT Channel -->
+        <g class="net" data-net="ana">
+          <line x1="898" y1="181" x2="974" y2="181" class="wire net-ana" stroke-width="2.4"/>
+          <use href="#res-h" x="974" y="181" class="net-ana"/>
+          <text x="994" y="169" text-anchor="middle" class="lbl-muted">R13 470Ω</text>
+          <line x1="1014" y1="181" x2="1032" y2="181" class="wire net-ana" stroke-width="2.4"/>
+          <circle cx="1022" cy="181" r="3" class="fill-ana"/>
+          <use href="#res-h" x="1032" y="181" class="net-ana"/>
+          <text x="1052" y="169" text-anchor="middle" class="lbl-muted">R15 10k</text>
+          <line x1="1072" y1="181" x2="1096" y2="181" class="wire net-ana" stroke-width="2.4"/>
+          <circle cx="1084" cy="181" r="3" class="fill-ana"/>
+          <use href="#cap-h" x="1096" y="181" class="net-ana"/>
+          <text x="1109" y="166" text-anchor="middle" class="lbl-muted">C17 2.2µ</text>
+          <line x1="1122" y1="181" x2="1152" y2="181" class="wire net-ana" stroke-width="2.4"/>
+          <text x="935" y="171" text-anchor="middle" class="fill-ana" font-size="12">2.1Vrms</text>
+        </g>
+        <g class="net" data-net="gnd">
+          <line x1="1022" y1="181" x2="1022" y2="196" class="wire net-gnd" stroke-width="1.6"/>
+          <use href="#cap-v" x="1022" y="196" class="net-gnd"/>
+          <text x="1010" y="213" text-anchor="end" class="lbl-muted">C15 2.2nF</text>
+          <use href="#gnd-sym" x="1022" y="220"/>
+
+          <line x1="1084" y1="181" x2="1084" y2="194" class="wire net-gnd" stroke-width="1.6"/>
+          <use href="#res-v" x="1084" y="194" class="net-gnd"/>
+          <text x="1076" y="218" text-anchor="end" class="lbl-muted">R17 4.7k</text>
+          <use href="#gnd-sym" x="1084" y="230"/>
+        </g>
+
+        <!-- RIGHT Channel -->
+        <g class="net" data-net="ana">
+          <line x1="898" y1="301" x2="974" y2="301" class="wire net-ana" stroke-width="2.4"/>
+          <use href="#res-h" x="974" y="301" class="net-ana"/>
+          <text x="994" y="289" text-anchor="middle" class="lbl-muted">R14 470Ω</text>
+          <line x1="1014" y1="301" x2="1032" y2="301" class="wire net-ana" stroke-width="2.4"/>
+          <circle cx="1022" cy="301" r="3" class="fill-ana"/>
+          <use href="#res-h" x="1032" y="301" class="net-ana"/>
+          <text x="1052" y="289" text-anchor="middle" class="lbl-muted">R16 10k</text>
+          <line x1="1072" y1="301" x2="1096" y2="301" class="wire net-ana" stroke-width="2.4"/>
+          <circle cx="1084" cy="301" r="3" class="fill-ana"/>
+          <use href="#cap-h" x="1096" y="301" class="net-ana"/>
+          <text x="1109" y="286" text-anchor="middle" class="lbl-muted">C18 2.2µ</text>
+          <line x1="1122" y1="301" x2="1152" y2="301" class="wire net-ana" stroke-width="2.4"/>
+          <text x="935" y="291" text-anchor="middle" class="fill-ana" font-size="12">2.1Vrms</text>
+        </g>
+        <g class="net" data-net="gnd">
+          <line x1="1022" y1="301" x2="1022" y2="316" class="wire net-gnd" stroke-width="1.6"/>
+          <use href="#cap-v" x="1022" y="316" class="net-gnd"/>
+          <text x="1010" y="333" text-anchor="end" class="lbl-muted">C16 2.2nF</text>
+          <use href="#gnd-sym" x="1022" y="340"/>
+
+          <line x1="1084" y1="301" x2="1084" y2="314" class="wire net-gnd" stroke-width="1.6"/>
+          <use href="#res-v" x="1084" y="314" class="net-gnd"/>
+          <text x="1076" y="338" text-anchor="end" class="lbl-muted">R18 4.7k</text>
+          <use href="#gnd-sym" x="1084" y="350"/>
+
+          <text x="1042" y="398" text-anchor="middle" class="fill-ana" font-size="12" font-weight="600">→ ~0.67Vrms</text>
+          <text x="1042" y="413" text-anchor="middle" class="lbl-muted">(No 5V boost!)</text>
+        </g>
+
+        <!-- ======================= -->
+        <!-- 6. U5: TPA6130A2RTJR    -->
+        <!-- ======================= -->
+        <rect x="1152" y="108" width="184" height="462" class="ic-box"/>
+        <text x="1244" y="135" text-anchor="middle" class="lbl-title">U5: TPA6130A2</text>
+        <text x="1244" y="152" text-anchor="middle" class="lbl-muted">WQFN-20 (DirectPath)</text>
+
+        <!-- Power Top -->
+        <g class="net" data-net="pwr">
+          <line x1="1244" y1="86" x2="1244" y2="108" class="wire net-pwr" stroke-width="2.4"/>
+          <polygon points="1244,72 1237,86 1251,86" class="fill-pwr"/>
+          <text x="1244" y="66" text-anchor="middle" class="fill-pwr" font-size="12" font-weight="700">+3V3_ANA</text>
+          <text x="1244" y="122" text-anchor="middle" class="lbl-muted">12, 20 VDD (C21/22 1µ)</text>
+        </g>
+
+        <!-- Left Pins on TPA6130A2 -->
+        <text x="1160" y="185" class="lbl">1  LEFTINM</text>
+        <text x="1160" y="232" class="lbl">2  LEFTINP</text>
+        <text x="1160" y="305" class="lbl">5  RIGHTINM</text>
+        <text x="1160" y="352" class="lbl">4  RIGHTINP</text>
+        <text x="1160" y="454" class="lbl">7  SDA</text>
+        <text x="1160" y="490" class="lbl">8  SCL</text>
+        <text x="1160" y="526" class="lbl">6  SD</text>
+
+        <!-- Matched impedance paths on LEFTINP/RIGHTINP -->
+        <g class="net" data-net="gnd">
+          <polyline points="1152,228 1126,228 1126,238" class="wire net-gnd" stroke-width="1.6"/>
+          <use href="#cap-v" x="1126" y="238" class="net-gnd"/>
+          <line x1="1117" y1="262" x2="1135" y2="262" class="wire net-gnd" stroke-width="1.8"/>
+          <text x="1126" y="276" text-anchor="middle" class="lbl-muted">C19+R19</text>
+          <text x="1126" y="290" text-anchor="middle" class="lbl-muted">2.2µ/3.3k</text>
+
+          <polyline points="1152,348 1126,348 1126,358" class="wire net-gnd" stroke-width="1.6"/>
+          <use href="#cap-v" x="1126" y="358" class="net-gnd"/>
+          <line x1="1117" y1="382" x2="1135" y2="382" class="wire net-gnd" stroke-width="1.8"/>
+          <text x="1126" y="396" text-anchor="middle" class="lbl-muted">C20+R20</text>
+          <text x="1126" y="410" text-anchor="middle" class="lbl-muted">2.2µ/3.3k</text>
+        </g>
+
+        <!-- Right Pins on TPA6130A2 -->
+        <text x="1328" y="214" text-anchor="end" class="lbl">14 HPLEFT</text>
+        <text x="1328" y="264" text-anchor="end" class="lbl">11 HPRIGHT</text>
+        <text x="1328" y="410" text-anchor="end" class="lbl">18 CPP</text>
+        <text x="1328" y="450" text-anchor="end" class="lbl">17 CPN</text>
+        <text x="1328" y="504" text-anchor="end" class="lbl">15,16 CPVSS</text>
+
+        <!-- Charge pump caps for TPA6130A2 -->
+        <g class="net" data-net="gnd">
+          <polyline points="1336,406 1362,406 1362,416" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="1362" y="416" class="net-gnd"/>
+          <polyline points="1362,440 1362,446 1336,446" class="wire net-gnd" stroke-width="1.8"/>
+          <text x="1374" y="426" class="lbl-muted">C23</text>
+          <text x="1374" y="440" class="lbl-muted">1µF</text>
+
+          <line x1="1336" y1="500" x2="1362" y2="500" class="wire net-gnd" stroke-width="1.8"/>
+          <use href="#cap-v" x="1362" y="500" class="net-gnd"/>
+          <text x="1374" y="516" class="lbl-muted">C24</text>
+          <text x="1374" y="530" class="lbl-muted">1µF</text>
+          <use href="#gnd-sym" x="1362" y="524"/>
+
+          <!-- Bottom GND pins -->
+          <text x="1244" y="560" text-anchor="middle" class="lbl-muted">3,9,10,13,19,EPAD GND</text>
+          <line x1="1244" y1="570" x2="1244" y2="594" class="wire net-gnd" stroke-width="2"/>
+          <use href="#gnd-sym" x="1244" y="594"/>
+          <text x="1244" y="628" text-anchor="middle" class="lbl-muted">AGND</text>
+        </g>
+
+        <!-- ======================= -->
+        <!-- 7. J2: 3.5mm TRS JACK   -->
+        <!-- ======================= -->
+        <rect x="1428" y="160" width="96" height="172" class="ic-box"/>
+        <text x="1476" y="180" text-anchor="middle" class="lbl-title">J2: 3.5mm</text>
+        <text x="1476" y="196" text-anchor="middle" class="lbl-muted">TRS IEM</text>
+        <text x="1436" y="220" class="lbl">Tip (L)</text>
+        <text x="1436" y="264" class="lbl">Ring (R)</text>
+        <text x="1436" y="318" class="lbl">Sleeve</text>
+
+        <g class="net" data-net="ana">
+          <line x1="1336" y1="210" x2="1428" y2="210" class="wire net-ana" stroke-width="2.6"/>
+          <text x="1382" y="201" text-anchor="middle" class="fill-ana" font-size="12" font-weight="600">L OUT</text>
+          <line x1="1336" y1="260" x2="1428" y2="260" class="wire net-ana" stroke-width="2.6"/>
+          <text x="1382" y="251" text-anchor="middle" class="fill-ana" font-size="12" font-weight="600">R OUT</text>
+        </g>
+        <g class="net" data-net="gnd">
+          <polyline points="1428,314 1402,314 1402,332" class="wire net-gnd" stroke-width="2"/>
+          <use href="#gnd-sym" x="1402" y="332"/>
+          <text x="1402" y="362" text-anchor="middle" class="lbl-muted">AGND</text>
+        </g>
+
+        <!-- Title Block (bottom-right) -->
+        <rect x="1132" y="688" width="404" height="137" fill="var(--background)" stroke="var(--border)" stroke-width="1.6" rx="6"/>
+        <text x="1148" y="714" class="lbl-title">USB-C → 3.5 mm IEM DAC / AMP</text>
+        <text x="1148" y="736" class="lbl-muted">MCU: ESP32-S3-WROOM-1 (UAC, no CH340C needed)</text>
+        <text x="1148" y="756" class="lbl-muted">DAC: PCM5102APWR · Amp: TPA6130A2RTJR (I2C 0x60)</text>
+        <text x="1148" y="776" class="lbl-muted">Power: USB Bus 5V → Dual LDO (AP2112K + LP5907)</text>
+        <text x="1148" y="796" class="lbl-muted">Audio Caps: C17–C20 = 0805 16V X7R · C15/16 = C0G</text>
+        <text x="1148" y="814" class="lbl-muted">PCB: 4-Layer (L2 Solid GND) · Keep RF away from U4/U5</text>
+
+        <!-- Footnote bottom center -->
+        <text x="780" y="852" text-anchor="middle" class="lbl-muted">
+          Note: Classic ESP32 has NO native USB-OTG. ESP32-S3 is required for direct USB Type-C audio input. Click net pills above to highlight paths.
+        </text>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const svg = document.getElementById('schematic');
+    const zoomLabel = document.getElementById('zoomLabel');
+
+    function applyZoom() {
+      svg.setAttribute('width', Math.round(1560 * currentZoom));
+      svg.setAttribute('height', Math.round(880 * currentZoom));
+      zoomLabel.textContent = Math.round(currentZoom * 100) + '%';
+    }
+    function zoom(delta) {
+      currentZoom = Math.min(2.2, Math.max(0.45, +(currentZoom + delta).toFixed(2)));
+      applyZoom();
+    }
+    function resetZoom() {
+      const vp = document.getElementById('viewport');
+      currentZoom = Math.min(1, Math.max(0.45, +((vp.clientWidth - 32) / 1560).toFixed(2)));
+      applyZoom();
+    }
+    function filterNet(net) {
+      document.querySelectorAll('.net-btn').forEach(btn => {
+        const active = btn.dataset.net === net;
+        btn.style.borderColor = active ? 'var(--foreground)' : 'var(--border)';
+        btn.style.fontWeight = active ? '700' : '400';
+      });
+      document.querySelectorAll('.net').forEach(el => {
+        if (net === 'all' || el.dataset.net === net) {
+          el.classList.remove('dimmed');
+        } else {
+          el.classList.add('dimmed');
+        }
+      });
+    }
+    function downloadSvg() {
+      const clone = svg.cloneNode(true);
+      clone.setAttribute('width', '1560');
+      clone.setAttribute('height', '880');
+      const blob = new Blob([clone.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'esp32_s3_usbc_iem_dac_schematic.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    // Auto-fit nicely on initial load for narrower panes
+    window.addEventListener('load', resetZoom);
+  </script>
+</body>
+</html>

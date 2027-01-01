@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Design — USB-C IEM DAC + OLED (ESP32-S3)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 m-0">
+  <div class="max-w-[1320px] mx-auto space-y-3">
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-lg px-4 py-3">
+      <div>
+        <h1 class="text-base font-bold">3D Enclosure &amp; PCB Assembly — USB-C IEM DAC + OLED</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          PCB: 72 × 40 × 1.6 mm · CNC Enclosure: 76 × 44 × 13.5 mm · Drag to orbit · Scroll to zoom
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="btnSpin" onclick="toggleSpin()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:opacity-80 font-medium">Auto-Rotate: On</button>
+        <button onclick="exportPng()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-medium">Save PNG</button>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <!-- Enclosure Mode -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[var(--muted-foreground)] font-medium mr-1">Case:</span>
+        <button data-mode="exploded" onclick="setMode('exploded')" class="mode-btn px-2.5 py-1 rounded-full border border-[var(--foreground)] bg-[var(--card)] font-semibold">Exploded</button>
+        <button data-mode="pcb" onclick="setMode('pcb')" class="mode-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]">PCB Only</button>
+        <button data-mode="glass" onclick="setMode('glass')" class="mode-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]">Translucent</button>
+        <button data-mode="solid" onclick="setMode('solid')" class="mode-btn px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]">CNC Solid</button>
+      </div>
+      <!-- View Presets -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[var(--muted-foreground)] font-medium mr-1">View:</span>
+        <button onclick="setView(-0.48, 0.72, 10.2)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">3/4 Iso</button>
+        <button onclick="setView(0, 0.01, 10.8)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Top</button>
+        <button onclick="setView(0, 1.50, 11.2)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Front</button>
+        <button onclick="setView(-1.52, 0.16, 12.2)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">USB-C</button>
+        <button onclick="setView(1.52, 0.16, 12.2)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">3.5mm</button>
+        <button onclick="setView(0.42, -0.78, 10.0)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:opacity-80">Bottom</button>
+      </div>
+    </div>
+
+    <!-- 3D Viewport -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden relative">
+      <canvas id="c" class="w-full block cursor-grab active:cursor-grabbing" style="height: 540px;"></canvas>
+      <div id="hud" class="pointer-events-none absolute bottom-3 left-3 text-xs font-mono text-[var(--muted-foreground)] bg-[var(--background)]/80 border border-[var(--border)] rounded px-2.5 py-1">
+        Drag to rotate · Scroll to zoom · Mode: Exploded
+      </div>
+    </div>
+
+    <!-- Dimensions & Mechanical Spec Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-bold">Enclosure Dimensions</div>
+        <div class="font-mono text-[var(--muted-foreground)]">Outer: 76.0 × 44.0 × 13.5 mm</div>
+        <div class="font-mono text-[var(--muted-foreground)]">Wall: 2.0 mm · Corner R: 3.5 mm</div>
+        <div class="font-mono text-[var(--muted-foreground)]">Fasteners: 4× M2 brass standoffs</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-bold">Panel Cutouts</div>
+        <div class="font-mono text-[var(--muted-foreground)]">Left: USB-C slot (9.4 × 3.8 mm)</div>
+        <div class="font-mono text-[var(--muted-foreground)]">Right: 3.5 mm TRS bore (Ø 6.5 mm)</div>
+        <div class="font-mono text-[var(--muted-foreground)]">Top: OLED window + Ø 16 mm knob hole</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1">
+        <div class="font-bold">Material / Finish Ideas</div>
+        <div class="font-mono text-[var(--muted-foreground)]">Best: CNC 6061 Aluminum (bead-blasted)</div>
+        <div class="font-mono text-[var(--muted-foreground)]">DIY: Matte Black PLA+/PETG or SLA Resin</div>
+        <div class="font-mono text-[var(--muted-foreground)]">Note: Add RF window above ESP32 antenna</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const hud = document.getElementById('hud');
+
+    // Camera state
+    let yaw = -0.48;
+    let pitch = 0.72;
+    let zoom = 10.2;
+    let autoSpin = true;
+    let mode = 'exploded';
+    let targetExpl = 1.0;
+    let curExpl = 1.0;
+
+    // Pointer interaction
+    let dragging = false;
+    let lastX = 0, lastY = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(320, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    window.addEventListener('resize', resize);
+    window.addEventListener('themechange', draw);
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      autoSpin = false;
+      updateSpinBtn();
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      yaw -= dx * 0.0085;
+      pitch = Math.max(-1.54, Math.min(1.54, pitch - dy * 0.0085));
+      draw();
+    });
+    canvas.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoom = Math.max(5.5, Math.min(20, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+      draw();
+    }, { passive: false });
+
+    function updateSpinBtn() {
+      document.getElementById('btnSpin').textContent = 'Auto-Rotate: ' + (autoSpin ? 'On' : 'Off');
+    }
+    function toggleSpin() {
+      autoSpin = !autoSpin;
+      updateSpinBtn();
+    }
+    function setMode(m) {
+      mode = m;
+      targetExpl = (m === 'exploded') ? 1.0 : 0.0;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        const act = b.dataset.mode === m;
+        b.style.borderColor = act ? 'var(--foreground)' : 'var(--border)';
+        b.style.fontWeight = act ? '700' : '400';
+      });
+      hud.textContent = 'Drag to rotate · Scroll to zoom · Mode: ' + m.charAt(0).toUpperCase() + m.slice(1);
+      draw();
+    }
+    function setView(y, p, z) {
+      autoSpin = false;
+      updateSpinBtn();
+      yaw = y; pitch = p; zoom = z;
+      draw();
+    }
+    function exportPng() {
+      const a = document.createElement('a');
+      a.download = 'esp32_s3_usbc_iem_dac_3d.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    // Color shading utility
+    function parseHex(hex) {
+      const h = hex.replace('#', '');
+      return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+    }
+    function shadeColor(hex, mult, alpha = 1) {
+      const [r, g, b] = parseHex(hex);
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      return `rgba(${clamp(r*mult)},${clamp(g*mult)},${clamp(b*mult)},${alpha})`;
+    }
+
+    // 3D math
+    function rot(x, y, z) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const rx = x * cy - y * sy;
+      const ry = x * sy + y * cy;
+      const rz = z;
+      return [rx, ry * cp - rz * sp, ry * sp + rz * cp];
+    }
+    function norm(v) {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0]/l, v[1]/l, v[2]/l];
+    }
+    const L1 = norm([-0.42, -0.46, 0.78]);
+    const L2 = norm([0.65, 0.35, 0.35]);
+
+    function project(p, W, H) {
+      const [cx, cy, cz] = rot(p[0], p[1], p[2]);
+      const dist = 240;
+      const k = dist / (dist - cz);
+      return [W / 2 + cx * zoom * k, H / 2 + cy * zoom * k, cz];
+    }
+
+    function addFace(faces, pts, color, opts = {}) {
+      const alpha = opts.alpha ?? 1;
+      const noCull = opts.noCull ?? false;
+      const stroke = opts.stroke ?? null;
+      const text = opts.text ?? null;
+      const r0 = rot(pts[0][0], pts[0][1], pts[0][2]);
+      const r1 = rot(pts[1][0], pts[1][1], pts[1][2]);
+      const r2 = rot(pts[2][0], pts[2][1], pts[2][2]);
+      // Cross product for camera-space normal
+      const ax = r1[0]-r0[0], ay = r1[1]-r0[1], az = r1[2]-r0[2];
+      const bx = r2[0]-r0[0], by = r2[1]-r0[1], bz = r2[2]-r0[2];
+      const nx = ay*bz - az*by;
+      const ny = az*bx - ax*bz;
+      const nz = ax*by - ay*bx;
+      if (!noCull && nz <= 0.0001) return;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      const unx = nx/nl, uny = ny/nl, unz = nz/nl;
+      const d1 = Math.max(0, unx*L1[0] + uny*L1[1] + unz*L1[2]);
+      const d2 = Math.max(0, unx*L2[0] + uny*L2[1] + unz*L2[2]);
+      const intensity = 0.42 + d1 * 0.62 + d2 * 0.16;
+
+      let zSum = 0;
+      const proj = pts.map(p => {
+        const pr = project(p, opts.W, opts.H);
+        zSum += pr[2];
+        return pr;
+      });
+      faces.push({
+        proj,
+        z: zSum / pts.length + (opts.zBias || 0),
+        fill: opts.unlit ? color : shadeColor(color, intensity, alpha),
+        stroke,
+        text,
+        alpha,
+        raw: pts
+      });
+    }
+
+    function addBox(faces, x, y, z, w, d, h, color, opts = {}) {
+      const x1 = x+w, y1 = y+d, z1 = z+h;
+      const p000=[x,y,z], p100=[x1,y,z], p110=[x1,y1,z], p010=[x,y1,z];
+      const p001=[x,y,z1], p101=[x1,y,z1], p111=[x1,y1,z1], p011=[x,y1,z1];
+      // Outward CCW winding when viewed from outside (+X right, +Y down, +Z up -> flip winding check!)
+      // With right-handed cross (r1-r0)x(r2-r0), test top (+Z): (1,0,0)x(0,1,0)=(0,0,1) > 0!
+      // So screen-top-down CCW = [p001, p101, p111, p011] gives normal +Z!
+      addFace(faces, [p001, p101, p111, p011], opts.topColor || color, { ...opts, stroke: opts.stroke || 'rgba(0,0,0,0.22)' }); // Top (+Z)
+      addFace(faces, [p010, p110, p100, p000], color, { ...opts, stroke: opts.stroke || 'rgba(0,0,0,0.22)' }); // Bottom (-Z)
+      addFace(faces, [p011, p111, p110, p010], color, { ...opts, stroke: opts.stroke || 'rgba(0,0,0,0.22)' }); // Front (+Y)
+      addFace(faces, [p101, p001, p000, p100], color, { ...opts, stroke: opts.stroke || 'rgba(0,0,0,0.22)' }); // Back (-Y)
+      addFace(faces, [p001, p011, p010, p000], color, { ...opts, stroke: opts.stroke || 'rgba(0,0,0,0.22)' }); // Left (-X)
+      addFace(faces, [p111, p101, p100, p110], color, { ...opts, stroke: opts.stroke || 'rgba(0,0,0,0.22)' }); // Right (+X)
+    }
+
+    function addCylZ(faces, cx, cy, z0, z1, r, segs, color, opts = {}) {
+      const top = [], bot = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const rr = opts.knurl ? r * (i % 2 === 0 ? 1.0 : 0.94) : r;
+        const x = cx + Math.cos(a) * rr;
+        const y = cy + Math.sin(a) * rr;
+        top.push([x, y, z1]);
+        bot.push([x, y, z0]);
+      }
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        addFace(faces, [top[j], top[i], bot[i], bot[j]], color, { ...opts, stroke: opts.sideStroke || null });
+      }
+      addFace(faces, top, opts.capColor || color, { ...opts, stroke: 'rgba(255,255,255,0.12)' });
+      addFace(faces, [...bot].reverse(), color, opts);
+    }
+
+    function addCylX(faces, x0, x1, cy, cz, r, segs, color, opts = {}) {
+      const left = [], right = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const y = cy + Math.cos(a) * r;
+        const z = cz + Math.sin(a) * r;
+        left.push([x0, y, z]);
+        right.push([x1, y, z]);
+      }
+      for (let i = 0; i < segs; i++) {
+        const j = (i + 1) % segs;
+        addFace(faces, [left[i], left[j], right[j], right[i]], color, opts);
+      }
+      addFace(faces, right, opts.capColor || color, opts);
+      addFace(faces, [...left].reverse(), color, opts);
+    }
+
+    function draw() {
+      const rect = canvas.getBoundingClientRect();
+      const W = rect.width || 900;
+      const H = rect.height || 540;
+      const cs = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains('light');
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle radial studio backdrop
+      const grad = ctx.createRadialGradient(W*0.5, H*0.42, 40, W*0.5, H*0.5, Math.max(W, H)*0.65);
+      grad.addColorStop(0, isLight ? 'rgba(56,189,248,0.08)' : 'rgba(56,189,248,0.09)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle ground reference shadow
+      const sh = project([0, 0, mode === 'pcb' ? -2 : -18 * curExpl - 5.5], W, H);
+      ctx.save();
+      ctx.fillStyle = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(sh[0], sh[1] + 10, 34 * zoom, 16 * zoom * Math.max(0.25, Math.abs(Math.cos(pitch))), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const faces = [];
+      const o = { W, H };
+      const explBot = -17 * curExpl;
+      const explTop = 19 * curExpl;
+      const showCase = mode !== 'pcb';
+      const caseAlpha = mode === 'glass' ? 0.28 : 1.0;
+      const caseColor = mode === 'glass' ? '#64748b' : '#2f3640';
+
+      // =====================================================
+      // BOTTOM CNC ALUMINUM TRAY (if enclosure active)
+      // =====================================================
+      if (showCase) {
+        const bz = -3.8 + explBot;
+        // Floor slab (76 x 44 x 1.8)
+        addBox(faces, -38, -22, bz, 76, 44, 1.8, caseColor, { ...o, alpha: caseAlpha });
+        // Side walls (2 mm thick, 5.8 mm tall)
+        addBox(faces, -38, -22, bz + 1.8, 76, 2, 5.6, caseColor, { ...o, alpha: caseAlpha }); // back
+        addBox(faces, -38, 20,  bz + 1.8, 76, 2, 5.6, caseColor, { ...o, alpha: caseAlpha }); // front
+        // Left wall split around USB-C slot (y=-6.8..+2.8)
+        addBox(faces, -38, -20, bz + 1.8, 2, 13.2, 5.6, caseColor, { ...o, alpha: caseAlpha });
+        addBox(faces, -38, 2.8, bz + 1.8, 2, 17.2, 5.6, caseColor, { ...o, alpha: caseAlpha });
+        // Right wall split around 3.5 mm TRS bore (y=-8.5..-1.5)
+        addBox(faces, 36, -20, bz + 1.8, 2, 11.5, 5.6, caseColor, { ...o, alpha: caseAlpha });
+        addBox(faces, 36, -1.5, bz + 1.8, 2, 21.5, 5.6, caseColor, { ...o, alpha: caseAlpha });
+        // 4 brass M2 standoffs
+        [[-33,-17],[33,-17],[-33,17],[33,17]].forEach(([sx,sy]) => {
+          addCylZ(faces, sx, sy, bz + 1.8, bz + 3.8, 2.0, 10, '#d4a64a', o);
+        });
+      }
+
+      // =====================================================
+      // PCB SUBSTRATE (72 × 40 × 1.6 mm, deep emerald ENIG)
+      // =====================================================
+      addBox(faces, -36, -20, 0, 72, 40, 1.6, '#0d4a3a', { ...o, topColor: '#115e49', stroke: 'rgba(79,209,165,0.45)' });
+
+      // Subtle copper zone divider silkscreen line on PCB top
+      addFace(faces, [[-0.6,-18.5,1.64],[-0.2,-18.5,1.64],[-0.2,18.5,1.64],[-0.6,18.5,1.64]], '#e2e8f0', { ...o, unlit: true, alpha: 0.45, zBias: 0.4 });
+
+      // 4 gold ENIG M2 mounting rings
+      [[-33,-17],[33,-17],[-33,17],[33,17]].forEach(([mx,my]) => {
+        addCylZ(faces, mx, my, 1.6, 1.75, 2.2, 12, '#d8b467', { ...o, zBias: 0.3 });
+      });
+
+      // PCB subtle copper signal accents (USB, I2S, Analog L/R)
+      addFace(faces, [[-29.5,-2.6,1.65],[-24,-2.6,1.65],[-24,-2.1,1.65],[-29.5,-2.1,1.65]], '#f59e0b', { ...o, unlit: true });
+      addFace(faces, [[-29.5,-1.5,1.65],[-24,-1.5,1.65],[-24,-1.0,1.65],[-29.5,-1.0,1.65]], '#f59e0b', { ...o, unlit: true });
+      addFace(faces, [[-6,-6.8,1.65],[5.5,-6.8,1.65],[5.5,-6.2,1.65],[-6,-6.2,1.65]], '#38bdf8', { ...o, unlit: true });
+      addFace(faces, [[-6,-5.2,1.65],[5.5,-5.2,1.65],[5.5,-4.6,1.65],[-6,-4.6,1.65]], '#38bdf8', { ...o, unlit: true });
+      addFace(faces, [[-6,-3.6,1.65],[5.5,-3.6,1.65],[5.5,-3.0,1.65],[-6,-3.0,1.65]], '#38bdf8', { ...o, unlit: true });
+      addFace(faces, [[11.5,-6.3,1.65],[26,-6.3,1.65],[26,-5.5,1.65],[11.5,-5.5,1.65]], '#34d399', { ...o, unlit: true });
+      addFace(faces, [[11.5,-4.1,1.65],[26,-4.1,1.65],[26,-3.3,1.65],[11.5,-3.3,1.65]], '#34d399', { ...o, unlit: true });
+
+      // =====================================================
+      // J1: USB TYPE-C RECEPTACLE (Left Edge)
+      // =====================================================
+      addBox(faces, -37.5, -6.5, 1.6, 8.2, 9.0, 3.2, '#b8c1cc', { ...o, topColor: '#cbd5e1' });
+      addBox(faces, -37.6, -5.6, 2.3, 0.3, 7.2, 1.8, '#0f172a', o); // dark port opening
+
+      // SW1 RESET & SW2 BOOT
+      addBox(faces, -31.5, -13.5, 1.6, 4.0, 3.2, 1.6, '#334155', o);
+      addCylZ(faces, -29.5, -11.9, 3.2, 3.8, 0.85, 8, '#e2e8f0', o);
+      addBox(faces, -31.5, 3.5, 1.6, 4.0, 3.2, 1.6, '#334155', o);
+      addCylZ(faces, -29.5, 5.1, 3.2, 3.8, 0.85, 8, '#e2e8f0', o);
+
+      // U2: AP2112K-3.3 (Digital LDO) + caps
+      addBox(faces, -32.2, 8.4, 1.6, 3.0, 2.8, 1.2, '#1e293b', o);
+      addBox(faces, -33.8, 8.8, 1.6, 1.2, 2.0, 0.9, '#b8895a', o);
+      addBox(faces, -28.6, 8.8, 1.6, 1.6, 2.0, 1.1, '#b8895a', o);
+
+      // U1: ESP32-S3-WROOM-1 (18 × 25.5 mm)
+      addBox(faces, -24, -19.5, 1.6, 18, 25.5, 0.85, '#1e293b', o); // module PCB
+      // PCB meander antenna gold trace stripes
+      addBox(faces, -22, -18.2, 2.45, 14, 0.6, 0.08, '#eab308', { ...o, unlit: true });
+      addBox(faces, -22, -16.2, 2.45, 14, 0.6, 0.08, '#eab308', { ...o, unlit: true });
+      addBox(faces, -22, -14.2, 2.45, 14, 0.6, 0.08, '#eab308', { ...o, unlit: true });
+      // Metallic RF Shield Can
+      addBox(faces, -23.3, -12.6, 2.45, 16.6, 17.5, 2.5, '#adb6c2', { ...o, topColor: '#c9d1db', stroke: 'rgba(0,0,0,0.28)' });
+
+      // FB1 + U3: LP5907MFX-3.3 (Ultra-Low-Noise Analog LDO)
+      addBox(faces, 0.2, -15.6, 1.6, 2.0, 1.2, 0.9, '#7c2d12', o);
+      addBox(faces, 3.0, -16.4, 1.6, 3.0, 2.8, 1.2, '#1e293b', o);
+      addBox(faces, 6.8, -16.0, 1.6, 1.8, 1.2, 1.0, '#b8895a', o);
+
+      // U4: PCM5102APWR (TSSOP-20) + silver lead strips
+      addBox(faces, 5.2, -8.3, 1.6, 1.0, 6.1, 0.35, '#cbd5e1', o);
+      addBox(faces, 11.4, -8.3, 1.6, 1.0, 6.1, 0.35, '#cbd5e1', o);
+      addBox(faces, 6.0, -8.5, 1.6, 5.6, 6.5, 1.15, '#1b2430', o);
+      // DAC charge-pump capacitors
+      addBox(faces, 6.4, -1.2, 1.6, 2.0, 1.2, 1.0, '#c08c55', o);
+      addBox(faces, 9.2, -1.2, 1.6, 2.0, 1.2, 1.0, '#c08c55', o);
+
+      // Filter + 3:1 Divider SMD passives array (0603/0805)
+      for (let i = 0; i < 2; i++) {
+        const yy = -7.6 + i * 2.8;
+        addBox(faces, 13.4, yy, 1.6, 1.8, 1.0, 0.65, '#1f2937', o); // 470Ω
+        addBox(faces, 15.6, yy, 1.6, 1.8, 1.0, 0.65, '#1f2937', o); // 10kΩ
+        addBox(faces, 17.8, yy - 0.1, 1.6, 2.0, 1.25, 1.05, '#c08c55', o); // 2.2µF X7R
+      }
+
+      // U5: TPA6130A2RTJR (WQFN-20, 4×4 mm)
+      addBox(faces, 20.6, -7.2, 1.6, 4.0, 4.0, 0.85, '#171f2b', o);
+      // Charge-pump caps right around U5
+      addBox(faces, 20.8, -9.2, 1.6, 1.6, 1.0, 0.8, '#c08c55', o);
+      addBox(faces, 22.9, -9.2, 1.6, 1.6, 1.0, 0.8, '#c08c55', o);
+      addBox(faces, 20.8, -2.5, 1.6, 1.6, 1.0, 0.8, '#c08c55', o);
+      addBox(faces, 22.9, -2.5, 1.6, 1.6, 1.0, 0.8, '#c08c55', o);
+
+      // J2: 3.5 mm TRS Jack (Right Edge + metal barrel)
+      addBox(faces, 26.2, -8.2, 1.6, 9.8, 6.4, 5.2, '#1e293b', { ...o, topColor: '#334155' });
+      addCylX(faces, 36.0, 38.4, -5.0, 4.2, 2.7, 16, '#cbd5e1', o);
+      addCylX(faces, 38.4, 38.65, -5.0, 4.2, 1.75, 12, '#020617', { ...o, unlit: true });
+
+      // DISP1: 0.91" SSD1306 OLED (38 × 12 mm, raised on 4 gold pins)
+      for (let i = 0; i < 4; i++) {
+        addBox(faces, -21.0 + i * 2.54, 9.2, 1.6, 0.65, 0.65, 4.6, '#d8b467', o);
+      }
+      addBox(faces, -25.0, 7.2, 6.2, 38.0, 11.6, 1.0, '#102a43', o); // OLED blue carrier PCB
+      addBox(faces, -21.6, 8.2, 7.2, 31.6, 9.6, 0.9, '#090d16', { ...o, topColor: '#05080f' }); // OLED black glass
+      // Glowing OLED Active Screen Panel
+      addFace(faces, [[-20.0, 9.2, 8.15], [8.5, 9.2, 8.15], [8.5, 16.8, 8.15], [-20.0, 16.8, 8.15]], '#031221', { ...o, unlit: true, zBias: 0.8 });
+      // Crisp glowing volume bar on OLED
+      addFace(faces, [[-5.0, 13.7, 8.19], [7.2, 13.7, 8.19], [7.2, 15.6, 8.19], [-5.0, 15.6, 8.19]], '#0ea5e9', { ...o, unlit: true, alpha: 0.35, zBias: 0.9 });
+      addFace(faces, [[-4.6, 14.0, 8.22], [3.2, 14.0, 8.22], [3.2, 15.3, 8.22], [-4.6, 15.3, 8.22]], '#38bdf8', { ...o, unlit: true, zBias: 1.0 });
+
+      // ENC1: EC11 Rotary Encoder + Knurled Aluminum Knob
+      addBox(faces, 16.2, 5.2, 1.6, 11.6, 11.6, 4.6, '#94a3b8', { ...o, topColor: '#b8c1cc' });
+      addCylZ(faces, 22.0, 11.0, 6.2, 8.8, 3.0, 12, '#cbd5e1', o); // shaft
+      // Knurled anodized aluminum volume knob
+      addCylZ(faces, 22.0, 11.0, 8.4 + explTop * 0.25, 15.2 + explTop * 0.25, 7.6, 28, '#262b34', {
+        ...o, knurl: true, capColor: '#363d4a', sideStroke: 'rgba(255,255,255,0.06)'
+      });
+      // Chamfer accent ring & orange volume pointer tick
+      addCylZ(faces, 22.0, 11.0, 15.2 + explTop * 0.25, 15.45 + explTop * 0.25, 6.2, 20, '#475569', o);
+      addBox(faces, 21.6, 5.6, 15.45 + explTop * 0.25, 0.8, 3.6, 0.25, '#fb923c', { ...o, unlit: true, zBias: 0.8 });
+
+      // =====================================================
+      // TOP CNC ALUMINUM LID (with OLED window & knob hole)
+      // =====================================================
+      if (showCase) {
+        const tz = 8.4 + explTop;
+        const th = 1.6;
+        // Back section (behind OLED & knob, y=-22..+5.8)
+        addBox(faces, -38, -22, tz, 76, 27.8, th, caseColor, { ...o, alpha: caseAlpha, topColor: '#3a424e' });
+        // Left margin beside OLED (x=-38..-22.5, y=+5.8..+19.0)
+        addBox(faces, -38, 5.8, tz, 15.5, 13.2, th, caseColor, { ...o, alpha: caseAlpha, topColor: '#3a424e' });
+        // Strip between OLED window & knob (x=+9.8..+14.2)
+        addBox(faces, 9.8, 5.8, tz, 4.4, 13.2, th, caseColor, { ...o, alpha: caseAlpha, topColor: '#3a424e' });
+        // Front bottom lip (y=+19..+22)
+        addBox(faces, -38, 19.0, tz, 76, 3.0, th, caseColor, { ...o, alpha: caseAlpha, topColor: '#3a424e' });
+        // Right corner beside knob (x=+30..+38)
+        addBox(faces, 30.0, 5.8, tz, 8.0, 13.2, th, caseColor, { ...o, alpha: caseAlpha, topColor: '#3a424e' });
+        // Subtle anodized bezel strips around knob zone (top & bottom bridge)
+        addBox(faces, 14.2, 5.8, tz, 15.8, 1.4, th, caseColor, { ...o, alpha: caseAlpha, topColor: '#3a424e' });
+        // Smoked acrylic protective OLED window
+        addBox(faces, -22.5, 7.6, tz + 0.4, 32.3, 10.6, 0.5, '#0f172a', { ...o, alpha: 0.34, stroke: 'rgba(56,189,248,0.5)' });
+        // 4 hex corner screw heads
+        [[-34.5,-18.5],[34.5,-18.5],[-34.5,18.5],[34.5,18.5]].forEach(([hx,hy]) => {
+          addCylZ(faces, hx, hy, tz + th, tz + th + 0.35, 1.5, 8, '#cbd5e1', o);
+        });
+      }
+
+      // Depth sort (Painter's algorithm: farthest first)
+      faces.sort((a, b) => a.z - b.z);
+
+      // Render all polygons
+      for (const f of faces) {
+        ctx.beginPath();
+        ctx.moveTo(f.proj[0][0], f.proj[0][1]);
+        for (let i = 1; i < f.proj.length; i++) {
+          ctx.lineTo(f.proj[i][0], f.proj[i][1]);
+        }
+        ctx.closePath();
+        ctx.fillStyle = f.fill;
+        ctx.fill();
+        if (f.stroke) {
+          ctx.strokeStyle = f.stroke;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+
+      // Overlay crisp 3D OLED text when top glass is visible
+      const oledZ = (showCase && curExpl < 0.2) ? 10.6 : 8.3;
+      const oledCenter = project([-5.8, 11.4, oledZ], W, H);
+      const oledRight = project([8.0, 11.4, oledZ], W, H);
+      const oledTopNorm = rot(0, 0, 1)[2];
+      if (oledTopNorm > 0.2) {
+        ctx.save();
+        const angle = Math.atan2(oledRight[1] - oledCenter[1], oledRight[0] - oledCenter[0]);
+        ctx.translate(oledCenter[0], oledCenter[1]);
+        ctx.rotate(angle);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = `700 ${Math.max(8, Math.round(zoom * 1.15))}px ui-monospace, SFMono-Regular, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('USB 48k/24b', 0, -zoom * 0.1);
+        ctx.restore();
+
+        const volPt = project([-12.5, 14.6, oledZ], W, H);
+        ctx.save();
+        ctx.translate(volPt[0], volPt[1]);
+        ctx.rotate(angle);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = `700 ${Math.max(8, Math.round(zoom * 1.25))}px ui-monospace, SFMono-Regular, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('VOL 32', 0, 0);
+        ctx.restore();
+      }
+
+      // Clean floating callout labels in Exploded mode
+      if (mode === 'exploded' && curExpl > 0.6) {
+        const callouts = [
+          { p: [-37.5, -2.0, 4.8], t: 'USB-C In', dx: -44, dy: -8 },
+          { p: [38.2, -5.0, 5.2], t: '3.5mm IEM', dx: 42, dy: -8 },
+          { p: [-15.0, -4.0, 5.2], t: 'ESP32-S3', dx: -34, dy: -28 },
+          { p: [22.0, 11.0, 15.5 + explTop*0.25], t: 'EC11 Knob', dx: 38, dy: -16 },
+          { p: [-5.8, 13.0, 8.5], t: '0.91" OLED', dx: -26, dy: 28 },
+        ];
+        ctx.save();
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, monospace';
+        const fg = cs.getPropertyValue('--foreground').trim() || '#e2e8f0';
+        const muted = cs.getPropertyValue('--muted-foreground').trim() || '#94a3b8';
+        for (const c of callouts) {
+          const sp = project(c.p, W, H);
+          const tx = sp[0] + c.dx, ty = sp[1] + c.dy;
+          ctx.strokeStyle = muted;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(sp[0], sp[1]);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(sp[0], sp[1], 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = fg;
+          ctx.textAlign = c.dx >= 0 ? 'left' : 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(c.t, tx + (c.dx >= 0 ? 5 : -5), ty);
+        }
+        ctx.restore();
+      }
+    }
+
+    // Smooth animation loop (explode lerp + optional auto-rotate)
+    function tick() {
+      let dirty = false;
+      const diff = targetExpl - curExpl;
+      if (Math.abs(diff) > 0.004) {
+        curExpl += diff * 0.14;
+        dirty = true;
+      } else if (curExpl !== targetExpl) {
+        curExpl = targetExpl;
+        dirty = true;
+      }
+      if (autoSpin && !dragging) {
+        yaw += 0.005;
+        dirty = true;
+      }
+      if (dirty) draw();
+      requestAnimationFrame(tick);
+    }
+
+    resize();
+    tick();
+  </script>
+</body>
+</html>

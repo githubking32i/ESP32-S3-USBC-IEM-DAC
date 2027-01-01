@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCB Layout — USB-C IEM DAC + OLED (72 × 40 mm, 4-Layer)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    svg text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      user-select: none;
+    }
+    .layer-group { transition: opacity 0.16s ease; }
+    .layer-hidden { opacity: 0.04; pointer-events: none; }
+    .pcb-edge { fill: #0e3b2e; stroke: #4fd1a5; stroke-width: 2.2; }
+    .trace { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .pad-smd { fill: #d8b467; stroke: #8f7028; stroke-width: 0.6; }
+    .pad-th { fill: #d8b467; stroke: #8f7028; stroke-width: 0.8; }
+    .via-hole { fill: #091d17; stroke: #d8b467; stroke-width: 1.2; }
+    .silk { stroke: #f1f5f9; fill: none; }
+    .silk-txt { fill: #f1f5f9; font-size: 12px; font-weight: 600; }
+    .silk-muted { fill: #cbd5e1; font-size: 12px; }
+    .dim-line { stroke: var(--muted-foreground); stroke-width: 1.2; fill: none; }
+    .dim-txt { fill: var(--foreground); font-size: 12px; font-weight: 700; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 m-0">
+  <div class="max-w-[1460px] mx-auto space-y-3">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-lg px-4 py-3">
+      <div>
+        <h1 class="text-base font-bold">4-Layer PCB Layout: USB-C → 3.5 mm IEM DAC + OLED (72 × 40 mm)</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          ESP32-S3-WROOM-1 · 0.91" SSD1306 OLED (I2C 0x3C) · EC11 Encoder · PCM5102APWR · TPA6130A2RTJR · Scale: 15 px = 1 mm
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button onclick="zoom(-0.15)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:opacity-80">−</button>
+        <span id="zoomLabel" class="font-mono tabular-nums px-1.5 text-[var(--muted-foreground)]">100%</span>
+        <button onclick="zoom(0.15)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:opacity-80">+</button>
+        <button onclick="resetZoom()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:opacity-80">Fit</button>
+        <button onclick="downloadSvg()" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-medium">Download SVG</button>
+      </div>
+    </div>
+
+    <!-- Layer Toggles -->
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="text-[var(--muted-foreground)] font-medium mr-1">Layers:</span>
+      <button onclick="toggleLayer('l-gnd', this)" class="lbtn px-2.5 py-1 rounded-full border border-[var(--foreground)] bg-[var(--card)] font-medium flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#2d7d62"></span>L2 GND Plane
+      </button>
+      <button onclick="toggleLayer('l-pwr', this)" class="lbtn px-2.5 py-1 rounded-full border border-[var(--foreground)] bg-[var(--card)] font-medium flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#e05a47"></span>L3 Power Planes
+      </button>
+      <button onclick="toggleLayer('l-bot', this)" class="lbtn px-2.5 py-1 rounded-full border border-[var(--foreground)] bg-[var(--card)] font-medium flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#3b82f6"></span>L4 Bottom Copper
+      </button>
+      <button onclick="toggleLayer('l-top', this)" class="lbtn px-2.5 py-1 rounded-full border border-[var(--foreground)] bg-[var(--card)] font-medium flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#f59e0b"></span>L1 Top Copper
+      </button>
+      <button onclick="toggleLayer('l-silk', this)" class="lbtn px-2.5 py-1 rounded-full border border-[var(--foreground)] bg-[var(--card)] font-medium flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full inline-block border border-[var(--foreground)] bg-[#f8fafc]"></span>Silkscreen
+      </button>
+      <button onclick="toggleLayer('l-oled', this)" class="lbtn px-2.5 py-1 rounded-full border border-[var(--foreground)] bg-[var(--card)] font-medium flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:#38bdf8"></span>OLED Glass Overlay
+      </button>
+    </div>
+
+    <!-- PCB Canvas -->
+    <div id="viewport" class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-auto p-3">
+      <svg id="pcb" viewBox="0 0 1280 760" width="1280" height="760" xmlns="http://www.w3.org/2000/svg" class="block">
+        <defs>
+          <pattern id="keepout-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="10" stroke="#ef4444" stroke-width="2" opacity="0.7" />
+          </pattern>
+          <pattern id="mm-grid" width="15" height="15" patternUnits="userSpaceOnUse">
+            <path d="M 15 0 L 0 0 0 15" fill="none" stroke="#1d5f49" stroke-width="0.5" opacity="0.5" />
+          </pattern>
+        </defs>
+
+        <!-- Outer Dimensions -->
+        <!-- Width: 72 mm (100..1180) -->
+        <line x1="100" y1="36" x2="1180" y2="36" class="dim-line" />
+        <line x1="100" y1="26" x2="100" y2="62" class="dim-line" />
+        <line x1="1180" y1="26" x2="1180" y2="62" class="dim-line" />
+        <rect x="596" y="22" width="88" height="24" rx="4" fill="var(--card)" />
+        <text x="640" y="39" text-anchor="middle" class="dim-txt">72.0 mm</text>
+
+        <!-- Height: 40 mm (75..675) -->
+        <line x1="42" y1="75" x2="42" y2="675" class="dim-line" />
+        <line x1="32" y1="75" x2="85" y2="75" class="dim-line" />
+        <line x1="32" y1="675" x2="85" y2="675" class="dim-line" />
+        <text x="34" y="375" text-anchor="middle" class="dim-txt" transform="rotate(-90 34 375)">40.0 mm</text>
+
+        <!-- PCB Board Outline (72 × 40 mm -> 100..1180, 75..675, rx=37.5) -->
+        <rect x="100" y="75" width="1080" height="600" rx="34" class="pcb-edge" />
+        <rect x="100" y="75" width="1080" height="600" rx="34" fill="url(#mm-grid)" />
+
+        <!-- ================================= -->
+        <!-- LAYER 2: SOLID GND PLANE          -->
+        <!-- ================================= -->
+        <g id="l-gnd" class="layer-group">
+          <!-- Digital GND pour (x=108..624) with antenna cutout -->
+          <path d="M 134 83 L 265 83 L 265 174 L 565 174 L 565 83 L 624 83 L 624 667 L 134 667 Q 108 667 108 641 L 108 109 Q 108 83 134 83 Z"
+                fill="#1b5e47" opacity="0.52" stroke="#4fd1a5" stroke-width="0.9" stroke-dasharray="6 4"/>
+          <!-- Analog AGND pour (x=638..1172) -->
+          <path d="M 638 83 L 1146 83 Q 1172 83 1172 109 L 1172 641 Q 1172 667 1146 667 L 638 667 Z"
+                fill="#18604f" opacity="0.52" stroke="#2dd4bf" stroke-width="0.9" stroke-dasharray="6 4"/>
+          <!-- Star ground bridge NT1 -->
+          <rect x="620" y="388" width="22" height="36" fill="#2dd4bf" opacity="0.7" rx="3"/>
+          <text x="631" y="444" text-anchor="middle" fill="#5eead4" font-size="12" font-weight="700">NT1</text>
+          <text x="360" y="655" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">DGND PLANE (DIGITAL + OLED)</text>
+          <text x="900" y="655" text-anchor="middle" fill="#5eead4" font-size="12" font-weight="700">AGND PLANE (DAC + AMP + 3.5 mm)</text>
+        </g>
+
+        <!-- ================================= -->
+        <!-- LAYER 3: POWER PLANES             -->
+        <!-- ================================= -->
+        <g id="l-pwr" class="layer-group">
+          <!-- +3V3_DIG pour -->
+          <rect x="148" y="190" width="445" height="350" rx="14" fill="#e05a47" opacity="0.16" stroke="#e05a47" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="200" y="416" fill="#fca5a5" font-size="12" font-weight="700">+3V3_DIG</text>
+
+          <!-- VBUS 5V feeder trace to FB1 & U2 (below antenna keep-out!) -->
+          <polyline points="175,305 175,525 190,525" class="trace" stroke="#ef4444" stroke-width="6" opacity="0.5"/>
+          <polyline points="175,204 618,204 618,162 668,162" class="trace" stroke="#ef4444" stroke-width="5" opacity="0.45"/>
+
+          <!-- +3V3_ANA isolated pour -->
+          <rect x="655" y="102" width="415" height="275" rx="14" fill="#fb923c" opacity="0.16" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="1008" y="122" text-anchor="middle" fill="#fdba74" font-size="12" font-weight="700">+3V3_ANA</text>
+        </g>
+
+        <!-- ================================= -->
+        <!-- LAYER 4: BOTTOM COPPER (I2C/SD)   -->
+        <!-- ================================= -->
+        <g id="l-bot" class="layer-group">
+          <!-- I2C_SDA (IO8 -> OLED pad 446,522 + TPA6130A2) -->
+          <polyline points="525,382 525,522 446,522" class="trace" stroke="#60a5fa" stroke-width="3.2" opacity="0.85"/>
+          <polyline points="525,400 848,400 848,312 948,312" class="trace" stroke="#60a5fa" stroke-width="3" opacity="0.85"/>
+          <!-- I2C_SCL (IO9 -> OLED pad 408,522 + TPA6130A2) -->
+          <polyline points="505,392 505,536 408,536 408,522" class="trace" stroke="#93c5fd" stroke-width="3.2" opacity="0.85"/>
+          <polyline points="505,412 862,412 862,324 948,324" class="trace" stroke="#93c5fd" stroke-width="3" opacity="0.85"/>
+          <!-- AMP_SD (IO7 -> TPA6130A2 Pin 6) -->
+          <polyline points="485,424 876,424 876,336 948,336" class="trace" stroke="#a78bfa" stroke-width="2.6" opacity="0.85"/>
+          <!-- Encoder A/B/SW bottom traces snapped to TH pads -->
+          <polyline points="430,458 430,470 916,470 916,500" class="trace" stroke="#38bdf8" stroke-width="2.5" opacity="0.78"/>
+          <polyline points="448,458 448,478 898,478 898,539 916,539" class="trace" stroke="#38bdf8" stroke-width="2.5" opacity="0.78"/>
+          <polyline points="466,458 466,486 888,486 888,578 916,578" class="trace" stroke="#7dd3fc" stroke-width="2.2" opacity="0.72"/>
+        </g>
+
+        <!-- ================================= -->
+        <!-- ANTENNA KEEP-OUT (ALL 4 LAYERS)   -->
+        <!-- ================================= -->
+        <rect x="265" y="75" width="300" height="98" fill="url(#keepout-hatch)" stroke="#ef4444" stroke-width="1.6" rx="4"/>
+        <rect x="315" y="108" width="200" height="24" rx="4" fill="#0e3b2e" opacity="0.92"/>
+        <text x="415" y="125" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">ANTENNA KEEP-OUT (ALL 4L)</text>
+
+        <!-- ================================= -->
+        <!-- LAYER 1: TOP COPPER (SIGNALS/PADS)-->
+        <!-- ================================= -->
+        <g id="l-top" class="layer-group">
+          <!-- USB Diff Pair (90Ω matched) J1 -> R1/R2 -> U1 IO19/IO20 -->
+          <polyline points="196,336 226,336 248,314 282,314" class="trace" stroke="#fbbf24" stroke-width="3.2"/>
+          <polyline points="196,352 226,352 248,330 282,330" class="trace" stroke="#fbbf24" stroke-width="3.2"/>
+
+          <!-- I2S Lines U1 -> R6/R7/R8 -> U4 PCM5102A -->
+          <polyline points="548,266 716,266" class="trace" stroke="#38bdf8" stroke-width="3"/>
+          <polyline points="548,284 716,284" class="trace" stroke="#38bdf8" stroke-width="3"/>
+          <polyline points="548,302 716,302" class="trace" stroke="#38bdf8" stroke-width="3"/>
+
+          <!-- Analog Audio L/R (short, straight, isolated!) -->
+          <polyline points="828,274 948,274" class="trace" stroke="#34d399" stroke-width="3.8"/>
+          <polyline points="828,306 948,306" class="trace" stroke="#34d399" stroke-width="3.8"/>
+          <!-- TPA6130A2 -> 3.5 mm TRS -->
+          <polyline points="1008,286 1052,286" class="trace" stroke="#10b981" stroke-width="4.4"/>
+          <polyline points="1008,310 1052,310" class="trace" stroke="#10b981" stroke-width="4.4"/>
+
+          <!-- J1 USB-C SMD pads -->
+          <rect x="78" y="278" width="118" height="134" rx="5" fill="#94a3b8" opacity="0.22" stroke="#cbd5e1" stroke-width="1.4"/>
+          <g>
+            <rect x="178" y="294" width="20" height="8" class="pad-smd" rx="1"/>
+            <rect x="178" y="310" width="20" height="8" class="pad-smd" rx="1"/>
+            <rect x="178" y="331" width="20" height="8" class="pad-smd" rx="1"/>
+            <rect x="178" y="347" width="20" height="8" class="pad-smd" rx="1"/>
+            <rect x="178" y="368" width="20" height="8" class="pad-smd" rx="1"/>
+            <rect x="178" y="384" width="20" height="8" class="pad-smd" rx="1"/>
+          </g>
+
+          <!-- R1/R2 (22Ω) + R3/R4 (5.1kΩ) -->
+          <rect x="220" y="308" width="16" height="8" class="pad-smd"/>
+          <rect x="220" y="324" width="16" height="8" class="pad-smd"/>
+          <rect x="220" y="368" width="16" height="8" class="pad-smd"/>
+          <rect x="220" y="384" width="16" height="8" class="pad-smd"/>
+
+          <!-- U2: AP2112K-3.3 -->
+          <rect x="164" y="502" width="52" height="52" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2" rx="2"/>
+          <rect x="155" y="506" width="10" height="6" class="pad-smd"/>
+          <rect x="155" y="525" width="10" height="6" class="pad-smd"/>
+          <rect x="155" y="544" width="10" height="6" class="pad-smd"/>
+          <rect x="215" y="506" width="10" height="6" class="pad-smd"/>
+          <rect x="215" y="544" width="10" height="6" class="pad-smd"/>
+
+          <!-- U1: ESP32-S3-WROOM-1 pads (left, right, bottom, EPAD) -->
+          <rect x="280" y="174" width="270" height="292" fill="#1f2937" opacity="0.72" stroke="#cbd5e1" stroke-width="1.4" rx="2"/>
+          <!-- Central EPAD + thermal vias -->
+          <rect x="372" y="276" width="86" height="86" class="pad-smd" opacity="0.8"/>
+          <circle cx="386" cy="290" r="3.5" class="via-hole"/>
+          <circle cx="415" cy="290" r="3.5" class="via-hole"/>
+          <circle cx="444" cy="290" r="3.5" class="via-hole"/>
+          <circle cx="386" cy="319" r="3.5" class="via-hole"/>
+          <circle cx="415" cy="319" r="3.5" class="via-hole"/>
+          <circle cx="444" cy="319" r="3.5" class="via-hole"/>
+          <circle cx="386" cy="348" r="3.5" class="via-hole"/>
+          <circle cx="415" cy="348" r="3.5" class="via-hole"/>
+          <circle cx="444" cy="348" r="3.5" class="via-hole"/>
+          <!-- Side castellated pads (symbolic pitch) -->
+          <g id="esp-pads">
+            <rect x="274" y="242" width="14" height="8" class="pad-smd"/>
+            <rect x="274" y="260" width="14" height="8" class="pad-smd"/>
+            <rect x="274" y="278" width="14" height="8" class="pad-smd"/>
+            <rect x="274" y="296" width="14" height="8" class="pad-smd"/>
+            <rect x="274" y="314" width="14" height="8" class="pad-smd"/>
+            <rect x="274" y="332" width="14" height="8" class="pad-smd"/>
+            <rect x="274" y="350" width="14" height="8" class="pad-smd"/>
+            <rect x="274" y="368" width="14" height="8" class="pad-smd"/>
+            <rect x="542" y="242" width="14" height="8" class="pad-smd"/>
+            <rect x="542" y="260" width="14" height="8" class="pad-smd"/>
+            <rect x="542" y="278" width="14" height="8" class="pad-smd"/>
+            <rect x="542" y="296" width="14" height="8" class="pad-smd"/>
+            <rect x="542" y="314" width="14" height="8" class="pad-smd"/>
+            <rect x="542" y="332" width="14" height="8" class="pad-smd"/>
+            <rect x="542" y="368" width="14" height="8" class="pad-smd"/>
+            <rect x="542" y="386" width="14" height="8" class="pad-smd"/>
+          </g>
+
+          <!-- I2S series damping resistors R6, R7, R8 -->
+          <rect x="582" y="262" width="22" height="8" class="pad-smd"/>
+          <rect x="582" y="280" width="22" height="8" class="pad-smd"/>
+          <rect x="582" y="298" width="22" height="8" class="pad-smd"/>
+
+          <!-- FB1 + U3: LP5907MFX-3.3 -->
+          <rect x="656" y="156" width="24" height="12" fill="#7c2d12" stroke="#fdba74" stroke-width="1"/>
+          <rect x="692" y="140" width="48" height="48" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.2" rx="2"/>
+          <rect x="684" y="146" width="9" height="6" class="pad-smd"/>
+          <rect x="684" y="161" width="9" height="6" class="pad-smd"/>
+          <rect x="684" y="176" width="9" height="6" class="pad-smd"/>
+          <rect x="739" y="146" width="9" height="6" class="pad-smd"/>
+          <rect x="739" y="176" width="9" height="6" class="pad-smd"/>
+
+          <!-- U4: PCM5102APWR (TSSOP-20) -->
+          <rect x="722" y="248" width="98" height="106" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.3" rx="2"/>
+          <g>
+            <!-- Left 10 pins -->
+            <rect x="712" y="254" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="264" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="274" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="284" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="294" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="304" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="314" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="324" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="334" width="12" height="5" class="pad-smd"/>
+            <rect x="712" y="344" width="12" height="5" class="pad-smd"/>
+            <!-- Right 10 pins -->
+            <rect x="818" y="254" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="264" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="274" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="284" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="294" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="304" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="314" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="324" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="334" width="12" height="5" class="pad-smd"/>
+            <rect x="818" y="344" width="12" height="5" class="pad-smd"/>
+          </g>
+
+          <!-- Filter + 3:1 Divider Passive Bank (0603/0805) -->
+          <rect x="852" y="266" width="22" height="10" class="pad-smd" rx="1"/>
+          <rect x="884" y="266" width="22" height="10" class="pad-smd" rx="1"/>
+          <rect x="914" y="262" width="24" height="14" class="pad-smd" rx="1"/>
+          <rect x="852" y="298" width="22" height="10" class="pad-smd" rx="1"/>
+          <rect x="884" y="298" width="22" height="10" class="pad-smd" rx="1"/>
+          <rect x="914" y="296" width="24" height="14" class="pad-smd" rx="1"/>
+
+          <!-- U5: TPA6130A2RTJR (WQFN-20 4x4mm -> 60x60px) -->
+          <rect x="948" y="270" width="60" height="60" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.3" rx="2"/>
+          <rect x="962" y="284" width="32" height="32" class="pad-smd" opacity="0.8"/>
+          <circle cx="978" cy="300" r="3" class="via-hole"/>
+          <!-- Charge pump caps C21-C24 close to U5 -->
+          <rect x="954" y="246" width="18" height="10" class="pad-smd"/>
+          <rect x="984" y="246" width="18" height="10" class="pad-smd"/>
+          <rect x="954" y="344" width="18" height="10" class="pad-smd"/>
+          <rect x="984" y="344" width="18" height="10" class="pad-smd"/>
+
+          <!-- J2: 3.5 mm TRS Jack (right edge flush) -->
+          <rect x="1038" y="255" width="160" height="90" rx="5" fill="#94a3b8" opacity="0.22" stroke="#cbd5e1" stroke-width="1.4"/>
+          <rect x="1044" y="278" width="16" height="16" class="pad-smd"/>
+          <rect x="1044" y="302" width="16" height="16" class="pad-smd"/>
+          <rect x="1095" y="324" width="24" height="14" class="pad-smd"/>
+
+          <!-- ENC1: EC11 Rotary Encoder (TH pads) -->
+          <rect x="885" y="454" width="170" height="170" rx="6" fill="#334155" opacity="0.3" stroke="#cbd5e1" stroke-width="1.4"/>
+          <circle cx="970" cy="539" r="38" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="916" cy="500" r="7" class="pad-th"/><circle cx="916" cy="500" r="3.2" fill="#091d17"/>
+          <circle cx="916" cy="539" r="7" class="pad-th"/><circle cx="916" cy="539" r="3.2" fill="#091d17"/>
+          <circle cx="916" cy="578" r="7" class="pad-th"/><circle cx="916" cy="578" r="3.2" fill="#091d17"/>
+          <circle cx="1028" cy="516" r="7" class="pad-th"/><circle cx="1028" cy="516" r="3.2" fill="#091d17"/>
+          <circle cx="1028" cy="562" r="7" class="pad-th"/><circle cx="1028" cy="562" r="3.2" fill="#091d17"/>
+
+          <!-- SW1 RESET & SW2 BOOT -->
+          <rect x="166" y="174" width="56" height="44" fill="#334155" opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" rx="4"/>
+          <rect x="166" y="424" width="56" height="44" fill="#334155" opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" rx="4"/>
+
+          <!-- 4-pin OLED Header (GND, 3V3, SCL, SDA) inside Digital Zone! -->
+          <circle cx="332" cy="522" r="8" class="pad-th"/><circle cx="332" cy="522" r="3.6" fill="#091d17"/>
+          <circle cx="370" cy="522" r="8" class="pad-th"/><circle cx="370" cy="522" r="3.6" fill="#091d17"/>
+          <circle cx="408" cy="522" r="8" class="pad-th"/><circle cx="408" cy="522" r="3.6" fill="#091d17"/>
+          <circle cx="446" cy="522" r="8" class="pad-th"/><circle cx="446" cy="522" r="3.6" fill="#091d17"/>
+
+          <!-- M2 Mounting Holes -->
+          <circle cx="145" cy="120" r="24" class="pad-th"/><circle cx="145" cy="120" r="14" fill="var(--background)"/>
+          <circle cx="1135" cy="120" r="24" class="pad-th"/><circle cx="1135" cy="120" r="14" fill="var(--background)"/>
+          <circle cx="145" cy="630" r="24" class="pad-th"/><circle cx="145" cy="630" r="14" fill="var(--background)"/>
+          <circle cx="1135" cy="630" r="24" class="pad-th"/><circle cx="1135" cy="630" r="14" fill="var(--background)"/>
+        </g>
+
+        <!-- ================================= -->
+        <!-- OLED GLASS OVERLAY (0.91" 128x32) -->
+        <!-- ================================= -->
+        <g id="l-oled" class="layer-group">
+          <rect x="265" y="486" width="570" height="174" rx="8" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 4"/>
+          <!-- Active pixel display preview -->
+          <rect x="330" y="512" width="445" height="118" rx="4" fill="#020617" stroke="#1e293b" stroke-width="2"/>
+          <text x="352" y="544" fill="#38bdf8" font-size="18" font-weight="700">USB 48kHz / 24b</text>
+          <text x="752" y="544" text-anchor="end" fill="#4ade80" font-size="16" font-weight="700">IEM</text>
+          <text x="352" y="592" fill="#e2e8f0" font-size="22" font-weight="700">VOL 32/50</text>
+          <!-- Volume bar -->
+          <rect x="520" y="574" width="232" height="22" rx="4" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="524" y="578" width="144" height="14" rx="2" fill="#38bdf8"/>
+          <text x="550" y="652" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="600">DISP1: 0.91" SSD1306 OLED (128×32, I2C 0x3C) — Raised on 4-pin header</text>
+        </g>
+
+        <!-- ================================= -->
+        <!-- SILKSCREEN                        -->
+        <!-- ================================= -->
+        <g id="l-silk" class="layer-group">
+          <line x1="631" y1="88" x2="631" y2="660" stroke="#f8fafc" stroke-width="1.2" stroke-dasharray="6 6" opacity="0.55"/>
+          <text x="136" y="268" text-anchor="middle" class="silk-txt">J1 USB-C</text>
+          <text x="194" y="166" text-anchor="middle" class="silk-txt">SW1 RST</text>
+          <text x="194" y="416" text-anchor="middle" class="silk-txt">SW2 BOOT</text>
+          <text x="190" y="494" text-anchor="middle" class="silk-txt">U2 AP2112K</text>
+          <text x="415" y="242" text-anchor="middle" class="silk-txt" font-size="14">U1: ESP32-S3-WROOM-1</text>
+          <text x="415" y="262" text-anchor="middle" class="silk-muted">IO19/20 USB · IO4/5/6 I2S</text>
+          <text x="415" y="396" text-anchor="middle" class="silk-muted">IO8/9 I2C · IO7 AMP_SD</text>
+          <text x="716" y="132" text-anchor="middle" class="silk-txt">FB1 + U3 LP5907</text>
+          <text x="771" y="236" text-anchor="middle" class="silk-txt">U4 PCM5102A</text>
+          <text x="893" y="246" text-anchor="middle" class="silk-txt">RC + 3:1 DIV</text>
+          <text x="978" y="234" text-anchor="middle" class="silk-txt">U5 TPA6130A2</text>
+          <text x="1116" y="244" text-anchor="middle" class="silk-txt">J2 3.5 mm TRS</text>
+          <text x="970" y="444" text-anchor="middle" class="silk-txt">ENC1 EC11 (VOL / MUTE)</text>
+          <text x="389" y="552" text-anchor="middle" class="silk-muted">GND · 3V3 · SCL · SDA</text>
+        </g>
+
+        <!-- Footer Legend -->
+        <text x="640" y="726" text-anchor="middle" class="dim-txt">
+          JLCPCB 4-Layer · Stackup: JLC04161H-7628 (1.6 mm) · 1 oz Outer / 0.5 oz Inner · ENIG Finish (QFN-20) · 90 Ω USB Diff Pair
+        </text>
+        <text x="640" y="746" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">
+          OLED powered strictly from +3V3_DIG (not +3V3_ANA) to block display PWM whine from sensitive IEMs. Toggle OLED Glass Overlay to inspect pads beneath.
+        </text>
+      </svg>
+    </div>
+
+    <!-- Bottom Specs & Stackup Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1.5">
+        <div class="font-bold text-[var(--foreground)]">4-Layer Stackup</div>
+        <div class="text-[var(--muted-foreground)] font-mono">L1 (Top): Signals, RF, Audio L/R</div>
+        <div class="text-[var(--muted-foreground)] font-mono">L2 (In1): Solid DGND / AGND (NT1)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">L3 (In2): +3V3_DIG · +3V3_ANA · VBUS</div>
+        <div class="text-[var(--muted-foreground)] font-mono">L4 (Bot): I2C, AMP_SD, EC11, GND</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1.5">
+        <div class="font-bold text-[var(--foreground)]">OLED Display Connection (Shared I2C)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">GND → DGND (Digital Zone)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">VCC → +3V3_DIG (NOT +3V3_ANA!)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">SCL → IO9 (U1 Pin 17, 0x3C)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">SDA → IO8 (U1 Pin 12, shared w/ 0x60)</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-1.5">
+        <div class="font-bold text-[var(--foreground)]">Fabrication Rules (KiCad / EasyEDA)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">Board Size: 72.0 × 40.0 mm (M2 × 4)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">Min Trace / Space: 0.127 mm (5 mil)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">USB D−/D+: 90 Ω diff pair (IO19/20)</div>
+        <div class="text-[var(--muted-foreground)] font-mono">Vias: 0.3 mm drill / 0.6 mm pad</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const pcb = document.getElementById('pcb');
+    const zoomLabel = document.getElementById('zoomLabel');
+
+    function applyZoom() {
+      pcb.setAttribute('width', Math.round(1280 * currentZoom));
+      pcb.setAttribute('height', Math.round(760 * currentZoom));
+      zoomLabel.textContent = Math.round(currentZoom * 100) + '%';
+    }
+    function zoom(delta) {
+      currentZoom = Math.min(2.2, Math.max(0.45, +(currentZoom + delta).toFixed(2)));
+      applyZoom();
+    }
+    function resetZoom() {
+      const vp = document.getElementById('viewport');
+      currentZoom = Math.min(1, Math.max(0.45, +((vp.clientWidth - 28) / 1280).toFixed(2)));
+      applyZoom();
+    }
+    function toggleLayer(id, btn) {
+      const el = document.getElementById(id);
+      const hidden = el.classList.toggle('layer-hidden');
+      btn.style.opacity = hidden ? '0.45' : '1';
+      btn.style.borderColor = hidden ? 'var(--border)' : 'var(--foreground)';
+    }
+    function downloadSvg() {
+      const clone = pcb.cloneNode(true);
+      clone.setAttribute('width', '1280');
+      clone.setAttribute('height', '760');
+      const blob = new Blob([clone.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'esp32_s3_usbc_iem_dac_oled_pcb_72x40mm.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    window.addEventListener('load', resetZoom);
+  </script>
+</body>
+</html>
